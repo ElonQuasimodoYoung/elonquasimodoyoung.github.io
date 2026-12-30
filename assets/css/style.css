@@ -42,10 +42,10 @@ h4{font-size:17px;font-weight:600}
 .face img{width:100%;height:100%}
 #dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hero-copy{position:relative;z-index:2}
-.hello{font-size:clamp(19px,1.7vw,26px);color:var(--soft)}
-h1{font-size:clamp(42px,6.2vw,104px);font-weight:600;font-stretch:112%;line-height:.98;letter-spacing:-.03em;margin:.1em 0 .32em -.04em}
+.hello{font-size:clamp(17px,1.25vw,20px);color:var(--soft)}
+h1{font-size:clamp(38px,3.7vw,64px);font-weight:600;font-stretch:112%;line-height:1.04;letter-spacing:-.03em;margin:.1em 0 .32em -.04em}
 h1 span{display:block;white-space:nowrap}
-.intro{font-size:clamp(17px,1.4vw,21px);line-height:1.5;max-width:34em;margin-bottom:30px}
+.intro{font-size:clamp(16px,1.1vw,18px);line-height:1.5;max-width:34em;margin-bottom:30px}
 
 .band{padding:clamp(72px,9vw,136px) max(var(--gut),calc(50vw - 660px))}
 .band>h2{margin-bottom:clamp(28px,3.6vw,52px)}
@@ -141,7 +141,7 @@ footer{font-size:15px}
   .nav.open nav{visibility:visible;opacity:1}
   .hero{grid-template-columns:minmax(0,1fr);align-content:center;gap:30px;padding:92px var(--gut) 48px;background:linear-gradient(rgba(10,13,22,.1) 12%,rgba(10,13,22,.82) 48%,rgba(10,13,22,.6))}
   .face{order:-1;width:168px}
-  h1{font-size:min(13.2vw,76px)}
+  h1{font-size:min(10vw,54px)}
   .intro{margin-bottom:22px}
   .actions{gap:9px}.hero .btn{padding:0 17px}
   .intro-row,.info,.papers,.about,.hobby{grid-template-columns:minmax(0,1fr)}
@@ -158,4 +158,4 @@ footer{font-size:15px}
 }
 @media (max-width:360px){.views button{padding:0 10px;font-size:14px}}
 /* phones held sideways */
-@media (max-height:480px) and (min-width:821px){h1{font-size:46px}.intro{font-size:16px;margin-bottom:18px}.hero{padding-top:64px;padding-bottom:24px}}
+@media (max-height:480px) and (min-width:821px){h1{font-size:38px}.intro{font-size:16px;margin-bottom:18px}.hero{padding-top:64px;padding-bottom:24px}}
