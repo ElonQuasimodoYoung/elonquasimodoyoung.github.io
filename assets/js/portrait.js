@@ -52,9 +52,9 @@ window.Portrait = (canvas, img, calm) => {
     /* form 0 = scattered, 1 = photo */
     draw(form, time) {
       if (lost) return;
-      const photo = Math.max(0, Math.min(1, (form - .93) / .07));
-      img.style.opacity = photo; canvas.style.opacity = photo === 1 ? 0 : 1;
-      if (photo === 1) return;
+      const photo = form > .995 ? 1 : Math.max(0, (form - .93) / .065);
+      img.style.opacity = Math.min(1, photo * 2); canvas.style.opacity = Math.max(0, 1 - photo);
+      if (photo >= 1) return;
       gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform4f(U.uBox, box[0], box[1], box[2], box[3]); gl.uniform2f(U.uSize, box[4], box[5]);
       gl.uniform1f(U.uForm, form); gl.uniform1f(U.uTime, time); gl.uniform1f(U.uCell, box[2] / N * dpr * 1.04);
