@@ -98,6 +98,14 @@ h1 span{display:block;white-space:nowrap}
 .papers a:hover{background:#1c2338}
 .papers h3{text-wrap:pretty}.papers .more{margin-top:auto}
 
+/* interests */
+.hobby{display:grid;grid-template-columns:5fr 7fr;gap:24px}.hobby+.hobby{margin-top:clamp(56px,6vw,88px)}
+.hobby p{margin-top:10px;max-width:26em;color:var(--soft)}
+.lifts li{display:grid;grid-template-columns:9.5em 1fr 6.4em;align-items:center;gap:20px;padding:12px 0;border-top:1px solid var(--rule)}.lifts li:first-child{border-top:0;padding-top:0}
+.lifts span{font-weight:500}.lifts b{font-size:clamp(28px,2.7vw,40px);font-weight:600;font-stretch:108%;letter-spacing:-.02em;line-height:1;text-align:right;white-space:nowrap}.lifts small{font-size:16px;font-weight:400;letter-spacing:0;color:var(--soft)}
+.bar{width:100%;max-height:84px}
+.payoff{margin:0;padding:clamp(18px,2.4vw,32px);border-radius:14px;background:var(--panel)}.payoff svg{width:100%;height:auto}.payoff text{font-family:inherit}.payoff figcaption{margin-top:12px;color:var(--soft);font-size:15px}
+
 .contact{padding-bottom:32px}
 .reach{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:clamp(64px,9vw,120px)}
 .reach a{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 20px;padding:22px 26px;border-radius:14px;background:var(--panel);text-decoration:none;font-size:clamp(18px,1.7vw,24px);font-weight:500;transition:background .2s}
@@ -111,6 +119,10 @@ footer{font-size:15px}
   .js .hero-copy>:nth-child(2){animation-delay:.08s}.js .hero-copy>:nth-child(3){animation-delay:.18s}.js .hero-copy>:nth-child(4){animation-delay:.28s}
   .js .reveal{opacity:0;transform:translateY(36px);transition:opacity .8s var(--ease),transform 1s var(--ease)}
   .js .reveal.in{opacity:1;transform:none}
+  /* plates slide onto the bar, inner plate first */
+  .js .lifts .pl{opacity:0;transform:translate(calc(var(--d)*70px),0);transition:opacity .3s,transform .7s var(--ease);transition-delay:calc(.25s + var(--i)*.16s)}
+  .js .lifts .in .pl{opacity:1;transform:none}
+  .js .pay{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s var(--ease) .3s}.js .payoff.in .pay{stroke-dashoffset:0}
 }
 @keyframes rise{from{opacity:0;transform:translateY(22px)}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:.01ms!important}}
@@ -128,10 +140,12 @@ footer{font-size:15px}
   h1{font-size:min(13.2vw,76px)}
   .intro{margin-bottom:22px}
   .actions{gap:9px}.hero .btn{padding:0 17px}
-  .intro-row,.info,.papers,.about{grid-template-columns:minmax(0,1fr)}
+  .intro-row,.info,.papers,.about,.hobby{grid-template-columns:minmax(0,1fr)}
   .film{margin-inline:calc(var(--gut)*-1);border-radius:0}
   .skills>div,.reach{grid-template-columns:minmax(0,1fr)}
   .skills{gap:24px}.skills h3{padding:0}.skills ul{gap:8px}.skills li{min-height:46px;padding:0 14px 0 12px}
+  .lifts li{grid-template-columns:1fr auto;gap:8px 16px;padding:16px 0}.lifts .bar{grid-column:1/-1;grid-row:2}.lifts b{font-size:30px}
+  .payoff text{font-size:28px}
   .reach a{padding:18px 20px;gap:0 16px;font-size:17px}
   .line{--at:6px}
   .line li{grid-template-columns:minmax(0,1fr);padding-left:34px}
