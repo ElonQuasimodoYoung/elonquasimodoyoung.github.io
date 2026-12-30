@@ -3,188 +3,177 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Donghao (Elon) Yang, full stack engineer</title>
-<meta name="description" content="Full stack engineer in Melbourne building BIM platforms, digital twins and AI-driven software with React, TypeScript, Node.js, .NET and AWS.">
-<meta name="theme-color" content="#062a38">
+<title>Donghao (Elon) Yang</title>
+<meta name="description" content="Portfolio of Donghao (Elon) Yang, a full stack engineer in Melbourne working on BIM platforms, digital twins and AI-driven software.">
+<meta name="theme-color" content="#2b2411">
 <link rel="canonical" href="https://elonquasimodoyoung.github.io/">
-<meta property="og:type" content="website">
+<meta property="og:type" content="profile">
 <meta property="og:title" content="Donghao (Elon) Yang, full stack engineer">
-<meta property="og:description" content="BIM platforms, digital twins and AI-driven software. Based in Melbourne.">
+<meta property="og:description" content="My projects, experience and research. Based in Melbourne.">
 <meta property="og:url" content="https://elonquasimodoyoung.github.io/">
 <meta property="og:image" content="https://elonquasimodoyoung.github.io/assets/img/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/img/portrait.webp" as="image">
 <link rel="stylesheet" href="assets/css/style.css">
 <script>document.documentElement.classList.add('js')</script>
+<script src="assets/js/portrait.js" defer></script>
 <script src="assets/js/bridge.js" defer></script>
 <script src="assets/js/main.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#about">Skip to content</a>
-<canvas id="scene" aria-hidden="true"></canvas>
-<div id="overlay" aria-hidden="true"></div>
+<a class="skip" href="#projects">Skip to projects</a>
 
 <header class="nav" id="nav">
   <a class="brand" href="#top">Donghao (Elon) Yang</a>
   <button class="menu" id="menu" aria-expanded="false" aria-controls="links">Menu</button>
   <nav id="links" aria-label="Main">
-    <a href="#work">Work</a>
-    <a href="#experience">Experience</a>
+    <a href="#projects">Projects</a>
+    <a href="#about">About</a>
+    <a href="#resume">Experience</a>
     <a href="#research">Research</a>
-    <a href="#education">Education</a>
     <a href="#contact">Contact</a>
   </nav>
 </header>
 
 <main>
-<section class="hero" id="top" data-tone="dark" data-scene="hero">
-  <div class="pin">
-    <div class="hero-copy">
-      <h1><span class="line">Bridging physical assets</span> <span class="line">and digital experiences</span></h1>
-      <div class="hero-side">
-        <p>I’m Donghao (Elon) Yang, a full stack engineer in Melbourne. I build BIM platforms, digital twins and AI-driven software.</p>
-        <p class="actions"><a class="btn" href="#work">See the work</a><a class="btn ghost" href="https://www.linkedin.com/in/elonyoung/" target="_blank" rel="noopener">LinkedIn</a></p>
+<section class="hero" id="top">
+  <div class="hero-copy">
+    <p class="hello">Hi, I’m</p>
+    <h1><span>Donghao</span> <span>(Elon) Yang</span></h1>
+    <p class="intro">I’m a full stack engineer in Melbourne. I work on BIM platforms, digital twins and AI-driven software, currently at Darkspede.</p>
+    <p class="actions"><a class="btn" href="#projects">My projects</a><a class="btn ghost" href="https://www.linkedin.com/in/elonyoung/" target="_blank" rel="noopener">LinkedIn</a><a class="btn ghost" href="https://github.com/ElonQuasimodoYoung" target="_blank" rel="noopener">GitHub</a></p>
+  </div>
+  <div class="face" id="face"><img id="portrait" src="assets/img/portrait.webp" width="800" height="800" alt="Portrait of Donghao Yang in a navy suit, blue shirt and glasses"></div>
+  <canvas id="dust" aria-hidden="true"></canvas>
+</section>
+
+<section class="band" id="projects">
+  <h2>Projects</h2>
+
+  <article class="project lead">
+    <div class="stage" id="bim">
+      <canvas aria-label="3D point cloud of an arch bridge. Drag to rotate it." role="img"></canvas>
+      <div class="over" aria-hidden="true"></div>
+      <div class="views" role="group" aria-label="Model view">
+        <button aria-pressed="true" data-view="whole">Whole model</button>
+        <button aria-pressed="false" data-view="parts">Parts</button>
+        <button aria-pressed="false" data-view="issue">Issue</button>
       </div>
+      <p class="hint">Drag to rotate</p>
     </div>
-  </div>
-</section>
-
-<section class="solid light about" id="about" data-tone="light">
-  <div class="wrap about-grid">
-    <p class="statement" id="statement">I turn data, 3D models and software into connected digital environments. At Darkspede I build enterprise platforms that infrastructure teams use to manage assets, sign off work and review models in the browser.</p>
-    <figure class="portrait reveal">
-      <picture>
-        <source type="image/webp" srcset="assets/img/portrait-720.webp 720w, assets/img/portrait-1200.webp 1200w" sizes="(max-width:800px) 90vw, 40vw">
-        <img src="assets/img/portrait-720.jpg" width="720" height="792" loading="lazy" alt="Donghao Yang in a navy suit, working on a laptop at an outdoor table">
-      </picture>
-    </figure>
-    <div class="about-more reveal">
-      <p>My background is in computer science and machine learning, with hands-on work in deep learning and computer vision. I use AI-assisted development tools to move faster while keeping delivery reliable.</p>
-      <p>I care about cloud-native development, system architecture that scales, and software that closes the gap between a physical asset and its digital counterpart.</p>
-    </div>
-  </div>
-</section>
-
-<section class="chapter" id="work" data-tone="dark" data-scene="project" style="--len:460">
-  <div class="pin">
-    <div class="chapter-head">
-      <h2>TfNSW BIM Object Library</h2>
-      <p>An enterprise web platform that helps Transport for NSW teams manage the full lifecycle of BIM objects in one place.</p>
-    </div>
-    <ol class="steps">
-      <li><h3>Process the model</h3><p>IFC files go in. The platform processes them into objects that teams can open and inspect.</p></li>
-      <li><h3>Browse the library</h3><p>Every object sits in a shared library, with customised version control behind it.</p></li>
-      <li><h3>Review and sign off</h3><p>Reviewers orbit the model in 3D, change the lighting, zoom in and measure distances before each sign-off step.</p></li>
-      <li><h3>Assign and resolve</h3><p>Tasks and issue reports go to the right person, with separate workflows for admins, managers, auditors and users.</p></li>
-    </ol>
-  </div>
-</section>
-
-<section class="solid deep specs" data-tone="dark">
-  <div class="wrap">
-    <h2>How it’s built</h2>
-    <p class="lede">I’m responsible for both the frontend and the backend. The project started in October 2025 and is ongoing.</p>
-    <ul class="stack">
-      <li><b>React 18, TypeScript, Vite</b><span>Application</span></li>
-      <li><b>.NET</b><span>Backend APIs</span></li>
-      <li><b>Google Model Viewer</b><span>Interactive 3D (GLB)</span></li>
-      <li><b>AG Grid</b><span>Large tabular data</span></li>
-      <li><b>Tailwind CSS</b><span>With the TfNSW design system</span></li>
-      <li><b>Zustand</b><span>Client state</span></li>
-      <li><b>React Router</b><span>Role-based protected routes</span></li>
-    </ul>
-    <div class="two">
-      <div class="reveal"><h3>Product design</h3><ul>
-        <li>Workflows shaped around four roles: admin, manager, auditor and user</li>
-        <li>Sign-off view that switches between 3D and images</li>
-        <li>Dashboard insights</li>
-        <li>Shared design tokens and reusable components, so modules stay consistent</li></ul></div>
-      <div class="reveal"><h3>Performance and engineering</h3><ul>
-        <li>Route-level code splitting with React.lazy and Suspense</li>
-        <li>Targeted render and interaction optimisations across the system</li>
-        <li>Filters and UI context that persist between visits</li>
-        <li>Domain-oriented API layer that keeps frontend and backend cleanly separated</li></ul></div>
-    </div>
-    <p class="actions"><a class="btn ghost" href="https://industry.transport.nsw.gov.au/tfnsw/tiip/sip" target="_blank" rel="noopener">About the TfNSW program</a></p>
-  </div>
-</section>
-
-<section class="solid light" id="experience" data-tone="light">
-  <div class="wrap">
-    <h2>Experience</h2>
-    <p class="lede">Darkspede, Melbourne. From intern to full stack engineer since November 2024.</p>
-    <div class="track" id="track" aria-hidden="true"><i data-from="2024-11" data-to="2025-07"></i><i data-from="2025-07" data-to="2025-10"></i><i data-from="2025-10" class="now"></i></div>
-    <article class="role reveal">
-      <div><h3>Full Stack Engineer</h3><p class="when">October 2025 to present, full-time</p></div>
-      <div><p>Building a digital asset management web app for Transport for NSW across frontend and backend. It covers object management, multi-step sign-off, task assignment, interactive 3D review and version control.</p></div>
-    </article>
-    <article class="role reveal">
-      <div><h3>Frontend Developer</h3><p class="when">July to October 2025, part-time</p></div>
-      <div><p>Designed and implemented n8n workflows with custom API integrations that automate how data enters the asset management platform.</p>
-      <ol class="flow"><li>Ingest</li><li>Cleanse</li><li>Transform</li></ol></div>
-    </article>
-    <article class="role reveal">
-      <div><h3>Web Developer</h3><p class="when">November 2024 to July 2025, internship</p></div>
-      <div><p>Built a YOLO-powered computer vision solution that tracks construction progress, and a web dashboard that brings IoT device data, monitoring and visualisation together.</p></div>
-    </article>
-  </div>
-</section>
-
-<section class="chapter vision" id="vision" data-tone="dark" data-scene="vision" style="--len:300">
-  <div class="pin">
-    <div class="chapter-head">
-      <h2>Teaching a model to see progress</h2>
-      <p>For construction progress tracking I owned the machine learning workflow end to end.</p>
-    </div>
-    <ol class="steps">
-      <li><h3>Annotate</h3><p>Label the training images and prepare the data.</p></li>
-      <li><h3>Fine-tune</h3><p>Fine-tune a YOLO model on the prepared set.</p></li>
-      <li><h3>Optimise</h3><p>Optimise the model for tracking construction progress.</p></li>
-    </ol>
-  </div>
-</section>
-
-<section class="solid light" id="research" data-tone="light">
-  <div class="wrap">
-    <h2>Research</h2>
-    <p class="lede">Two publications on resilience, using panel data and machine learning.</p>
-    <article class="paper reveal">
-      <p class="fig"><b>440</b> counties, 2007 to 2024</p>
+    <div class="info">
       <div>
-        <h3><a href="https://www.mdpi.com/2073-445X/15/12/2481" target="_blank" rel="noopener">Soil and Water Conservation and Climate Resilience in the Yellow River Basin: County-Level Associations and Heterogeneity</a></h3>
-        <p>Conservation work is positively associated with climate resilience. The link weakens with elevation and farm output share, and strengthens with GDP per capita.</p>
-        <p class="when">Land (MDPI), December 2026</p>
+        <h3>TfNSW BIM Object Library</h3>
+        <p class="when">Darkspede, October 2025 to present</p>
+        <p>A web platform that helps Transport for NSW teams manage the full lifecycle of BIM objects: IFC processing, library browsing, multi-step sign-off, task assignment and issue reporting.</p>
+        <p>I’m responsible for both the frontend and the backend.</p>
+        <p><a class="more" href="https://industry.transport.nsw.gov.au/tfnsw/tiip/sip" target="_blank" rel="noopener">About the TfNSW program</a></p>
       </div>
-    </article>
-    <article class="paper reveal">
-      <p class="fig"><b>31</b> regions, 2011 to 2023</p>
       <div>
-        <h3><a href="https://www.mdpi.com/2079-8954/14/10/1280" target="_blank" rel="noopener">Unpacking the Multidimensional Urbanization–Power System Resilience Nexus: Explainable and Causal Machine Learning Evidence from China</a></h3>
-        <p>XGBoost, SHAP and double machine learning point to land urbanization as the strongest predictor of power-system resilience, with a negative overall effect.</p>
-        <p class="when">Systems (MDPI), October 2026</p>
+        <h4>What I built</h4>
+        <ul class="list">
+          <li>Role-based workflows for admins, managers, auditors and users</li>
+          <li>A sign-off view with 3D and image modes, lighting, zoom and distance measurement</li>
+          <li>Customised version control for BIM objects</li>
+          <li>Shared design tokens and reusable UI components</li>
+          <li>Route-level code splitting and targeted render optimisations</li>
+        </ul>
+        <ul class="tools" aria-label="Tools used"><li>React 18</li><li>TypeScript</li><li>Vite</li><li>.NET</li><li>Tailwind CSS</li><li>Zustand</li><li>AG Grid</li><li>Google Model Viewer</li></ul>
+      </div>
+    </div>
+  </article>
+
+  <article class="project side">
+    <div class="stage" id="yolo"><canvas aria-label="A bridge being built while detection boxes track its pylons, arch and deck" role="img"></canvas><div class="over" aria-hidden="true"></div></div>
+    <div class="info">
+      <h3>Construction progress tracking</h3>
+      <p class="when">Darkspede, November 2024 to July 2025</p>
+      <p>A computer vision solution that recognises how far construction has come. I owned the machine learning workflow end to end: annotating and preprocessing the data, then fine-tuning and optimising the model.</p>
+      <ul class="tools" aria-label="Tools used"><li>YOLO</li><li>Computer vision</li><li>Model fine-tuning</li></ul>
+    </div>
+  </article>
+
+  <div class="pair">
+    <article class="project">
+      <div class="stage small" aria-hidden="true">
+        <svg class="flow" viewBox="0 0 560 300" preserveAspectRatio="xMidYMid meet">
+          <g class="wire"><path id="w1" d="M70 80C150 80 130 150 210 150"/><path id="w2" d="M70 150H210"/><path id="w3" d="M70 220C150 220 130 150 210 150"/><path id="w4" d="M210 150H350"/><path id="w5" d="M350 150H490"/></g>
+          <g class="pulse"><path d="M70 80C150 80 130 150 210 150H490" pathLength="100"/><path d="M70 150H490" pathLength="100"/><path d="M70 220C150 220 130 150 210 150H490" pathLength="100"/></g>
+          <g class="node"><circle cx="70" cy="80" r="13"/><circle cx="70" cy="150" r="13"/><circle cx="70" cy="220" r="13"/><rect x="180" y="120" width="60" height="60" rx="14"/><rect x="320" y="120" width="60" height="60" rx="14"/><rect x="460" y="120" width="60" height="60" rx="14"/></g>
+          <g class="glyph"><path d="M210 138v22m-9-9 9 9 9-9"/><path d="m338 144 24 0m-20 6h16m-12 6h8"/><path d="m479 151 8 8 15-17"/></g>
+          <g class="cap"><text x="210" y="206">Ingest</text><text x="350" y="206">Cleanse</text><text x="490" y="206">Transform</text></g>
+        </svg>
+      </div>
+      <div class="info">
+        <h3>Data workflow automation</h3>
+        <p class="when">Darkspede, July to October 2025</p>
+        <p>n8n workflows with custom API integrations that ingest, cleanse and transform data for a digital asset management platform.</p>
+        <ul class="tools" aria-label="Tools used"><li>n8n</li><li>API integration</li></ul>
+      </div>
+    </article>
+    <article class="project">
+      <div class="stage small" aria-hidden="true"><canvas id="iot"></canvas></div>
+      <div class="info">
+        <h3>IoT device dashboard</h3>
+        <p class="when">Darkspede, November 2024 to July 2025</p>
+        <p>A web dashboard that brings IoT devices together in one place, with central data management, monitoring and visualisation.</p>
+        <ul class="tools" aria-label="Tools used"><li>Web dashboard</li><li>Data visualisation</li></ul>
       </div>
     </article>
   </div>
+  <p class="note">The visuals are illustrations I generated in code. They show no client data.</p>
 </section>
 
-<section class="solid mist" id="education" data-tone="light">
-  <div class="wrap edu">
-    <h2>Education</h2>
-    <div class="edu-list">
-      <article class="reveal"><h3>University of Melbourne</h3><p>Master of Software Engineering</p><p class="when">July 2023 to July 2025</p></article>
-      <article class="reveal"><h3>The University of Queensland</h3><p>Bachelor of Computer Science, major in Machine Learning</p><p class="when">August 2020 to November 2022</p><p>Awarded the International Onshore Merit Scholarship in December 2022.</p></article>
-      <article class="reveal"><h3>Languages</h3><p>Mandarin, native. English, professional working proficiency.</p></article>
-    </div>
+<section class="band about" id="about">
+  <h2>About me</h2>
+  <div class="bio">
+    <p class="big">I studied computer science and machine learning, then software engineering. Now I build systems that connect physical assets with their digital counterparts.</p>
+    <p>I care about cloud-native development, architecture that scales and useful AI. I also use AI-assisted development tools in my own work, to move faster and still deliver reliable software.</p>
+  </div>
+  <dl class="skills">
+    <div><dt>Frontend</dt><dd>React, TypeScript, Vite, Tailwind CSS, Zustand, AG Grid</dd></div>
+    <div><dt>Backend and cloud</dt><dd>Node.js, .NET, MongoDB, AWS</dd></div>
+    <div><dt>AI and automation</dt><dd>Deep learning, computer vision, YOLO, n8n</dd></div>
+    <div><dt>3D and BIM</dt><dd>IFC, GLB, Google Model Viewer, digital twins</dd></div>
+    <div><dt>Languages</dt><dd>Mandarin (native), English (professional)</dd></div>
+  </dl>
+</section>
+
+<section class="band" id="resume">
+  <h2>Experience and education</h2>
+  <ol class="line" id="line">
+    <li><p class="when">October 2025 to present</p><div><h3>Full Stack Engineer</h3><p>Darkspede, Melbourne. Full-time.</p></div></li>
+    <li><p class="when">July to October 2025</p><div><h3>Frontend Developer</h3><p>Darkspede, Melbourne. Part-time.</p></div></li>
+    <li><p class="when">November 2024 to July 2025</p><div><h3>Web Developer</h3><p>Darkspede, Melbourne. Internship.</p></div></li>
+    <li class="study"><p class="when">July 2023 to July 2025</p><div><h3>Master of Software Engineering</h3><p>University of Melbourne</p></div></li>
+    <li class="study"><p class="when">August 2020 to November 2022</p><div><h3>Bachelor of Computer Science</h3><p>The University of Queensland, major in Machine Learning. Received the International Onshore Merit Scholarship.</p></div></li>
+  </ol>
+</section>
+
+<section class="band" id="research">
+  <h2>Research</h2>
+  <div class="papers">
+    <a href="https://www.mdpi.com/2073-445X/15/12/2481" target="_blank" rel="noopener">
+      <span class="when">Land (MDPI), December 2026</span>
+      <h3>Soil and Water Conservation and Climate Resilience in the Yellow River Basin: County-Level Associations and Heterogeneity</h3>
+      <p>Data from 440 counties, 2007 to 2024, links conservation work with stronger climate resilience.</p>
+      <span class="more">Read the paper</span>
+    </a>
+    <a href="https://www.mdpi.com/2079-8954/14/10/1280" target="_blank" rel="noopener">
+      <span class="when">Systems (MDPI), October 2026</span>
+      <h3>Unpacking the Multidimensional Urbanization–Power System Resilience Nexus: Explainable and Causal Machine Learning Evidence from China</h3>
+      <p>Explainable and causal machine learning across 31 regions, using XGBoost, SHAP and double machine learning.</p>
+      <span class="more">Read the paper</span>
+    </a>
   </div>
 </section>
 
-<section class="contact" id="contact" data-tone="dark" data-scene="contact">
-  <div class="contact-copy">
-    <h2>Let’s talk about digital twins, BIM platforms or full stack work</h2>
-    <p class="actions"><a class="btn" href="https://www.linkedin.com/in/elonyoung/" target="_blank" rel="noopener">Message me on LinkedIn</a><a class="btn ghost" href="https://github.com/ElonQuasimodoYoung" target="_blank" rel="noopener">GitHub</a></p>
-  </div>
-  <footer><span>© <span id="year">2026</span> Donghao (Elon) Yang</span><span>The bridge is a generated illustration, not client data.</span></footer>
+<section class="band contact" id="contact">
+  <h2>Get in touch</h2>
+  <p>The best way to reach me is a message on LinkedIn.</p>
+  <p class="actions"><a class="btn dark" href="https://www.linkedin.com/in/elonyoung/" target="_blank" rel="noopener">Message me on LinkedIn</a><a class="btn line-btn" href="https://github.com/ElonQuasimodoYoung" target="_blank" rel="noopener">See my GitHub</a></p>
+  <footer>© <span id="year">2026</span> Donghao (Elon) Yang, Melbourne</footer>
 </section>
 </main>
 </body>

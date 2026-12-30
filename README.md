@@ -1,6 +1,6 @@
 # Donghao (Elon) Yang, portfolio
 
-Personal site: https://elonquasimodoyoung.github.io/
+My personal site: https://elonquasimodoyoung.github.io/
 
 Plain HTML, CSS and JavaScript. There is no build step and no runtime dependency.
 
@@ -8,8 +8,9 @@ Plain HTML, CSS and JavaScript. There is no build step and no runtime dependency
 | --- | --- |
 | `index.html` | All page content |
 | `assets/css/style.css` | Layout, type, colour and breakpoints |
-| `assets/js/bridge.js` | The bridge: generated geometry, WebGL shaders, projection |
-| `assets/js/main.js` | Scroll-driven camera, labels, reveals, navigation |
+| `assets/js/portrait.js` | Portrait that assembles from its own pixels (WebGL) |
+| `assets/js/bridge.js` | The bridge model: generated geometry and WebGL shaders |
+| `assets/js/main.js` | Navigation, project visuals, timeline |
 | `assets/fonts` | Archivo variable font (SIL Open Font License) |
 
 ## Run it locally
@@ -24,6 +25,6 @@ Push to `main`. GitHub Pages serves the root of the branch.
 
 ## Good to know
 
-- The bridge is a generated illustration. It contains no client data.
-- With reduced motion turned on, the page skips the intro, camera sway and reveal animations.
-- Without WebGL or JavaScript, all text stays readable.
+- The project visuals are generated illustrations. They contain no client data.
+- With reduced motion turned on, the page shows still versions of the visuals.
+- Without WebGL or JavaScript, the photo and all text are still there.

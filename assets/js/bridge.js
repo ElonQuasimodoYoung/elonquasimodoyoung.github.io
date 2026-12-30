@@ -114,19 +114,19 @@ window.Bridge = (() => {
     gl_PointSize=clamp(uPx*(part==0?90.:part==7?230.:part==6?105.:120.)*(.55+r*.8)/dist*max(1.,uFar/125.),1.25,uPx*(part==7?7.:5.));
 
     float t=clamp((aPos.y+3.)/42.,0.,1.);
-    vec3 col=mix(vec3(.45,.84,.94),vec3(1.,.97,.93),smoothstep(.1,.7,t));
+    vec3 col=mix(vec3(.80,.66,.38),vec3(1.,.96,.86),smoothstep(.1,.7,t));
     float a=1.;
-    if(part==0){col=vec3(.28,.62,.72); a=.5;}
-    if(part==6){col=vec3(.26,.58,.64); a=.55;}
-    if(part==7){col=aPos.z>0.?vec3(1.,.45,.26):vec3(1.,.95,.85); a=smoothstep(.75,1.,uForm)*step(.98,uBuild);}
+    if(part==0){col=vec3(.62,.54,.36); a=.4;}
+    if(part==6){col=vec3(.56,.48,.30); a=.5;}
+    if(part==7){col=aPos.z>0.?vec3(.49,.67,1.):vec3(1.,.95,.85); a=smoothstep(.75,1.,uForm)*step(.98,uBuild);}
     bool st=part>=1&&part<=5;
     if(st){
       float on=step(order,uBuild); a*=on;
       float fresh=on*smoothstep(.09,0.,uBuild-order)*step(uBuild,.995);
-      col=mix(col,vec3(1.,.45,.26),fresh); a+=fresh*.3;
-      if(abs(float(part)-uHot)<.5){col=mix(col,vec3(1.,.38,.2),uHotAmt); a+=uHotAmt*.35;}
+      col=mix(col,vec3(.49,.67,1.),fresh); a+=fresh*.3;
+      if(abs(float(part)-uHot)<.5){col=mix(col,vec3(.42,.63,1.),uHotAmt); a+=uHotAmt*1.3;}
       else a*=1.-uHotAmt*.45;
-      float w=smoothstep(7.,0.,abs(aPos.x-uScan)); col+=w*vec3(.5,.35,.3); a+=w*.4;
+      float w=smoothstep(7.,0.,abs(aPos.x-uScan)); col+=w*vec3(.2,.35,.6); a+=w*.4;
     }
     a*=mix(1.,.14,smoothstep(.75,2.3,near))*smoothstep(1.5,9.,dist);
     if(uLine>.5) a*=.62*d; else a*=.25+.75*d;
@@ -141,16 +141,16 @@ window.Bridge = (() => {
     gl_FragColor=vec4(vCol.rgb*a,a*.35);
   }`;
 
-  /* dusk sky and harbour, with the horizon where the camera puts it */
+  /* evening sky and water, with the horizon where the camera puts it */
   const SKY_VS = `attribute vec2 aQ; varying vec2 vQ; void main(){vQ=aQ; gl_Position=vec4(aQ,0.,1.);}`;
   const SKY_FS = `
   precision mediump float; varying vec2 vQ; uniform float uHz; uniform float uGlow;
   float n(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
   void main(){
     float y=vQ.y-uHz, g=exp(-pow((vQ.x-uGlow)*.75,2.));
-    vec3 sky=mix(vec3(.17,.47,.55),vec3(.012,.115,.16),1.-exp(-max(y,0.)*(2.6-g*1.1)));
-    vec3 sea=mix(vec3(.075,.27,.335),vec3(.012,.085,.12),1.-exp(min(y,0.)*(3.4-g*1.2)));
-    vec3 c=mix(sea,sky,smoothstep(-.006,.006,y))+vec3(.06,.07,.06)*g*exp(-abs(y)*7.);
+    vec3 sky=mix(vec3(.36,.30,.165),vec3(.135,.112,.062),1.-exp(-max(y,0.)*(2.6-g*1.1)));
+    vec3 sea=mix(vec3(.175,.148,.085),vec3(.082,.07,.04),1.-exp(min(y,0.)*(3.4-g*1.2)));
+    vec3 c=mix(sea,sky,smoothstep(-.006,.006,y))+vec3(.10,.08,.04)*g*exp(-abs(y)*7.);
     gl_FragColor=vec4(c+(n(gl_FragCoord.xy*.01)-.5)*.012,1.);
   }`;
 
@@ -172,7 +172,7 @@ window.Bridge = (() => {
     const gl = canvas.getContext('webgl', { alpha: false, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
     if (!gl) return null;
     const small = Math.min(innerWidth, innerHeight) < 600;
-    const geo = build(small ? 1.9 : 3.2);
+    const geo = build(small ? 1.7 : 2.6);
     let pr, sky, SU, bufQ, U, bufP, bufL, vp = new Float32Array(16), W = 1, H = 1, dpr = 1, off = [];
 
     function init() {
@@ -211,7 +211,7 @@ window.Bridge = (() => {
       vp = mul(persp(s.fov, W / H, s.shift[0], s.shift[1]), view(s.eye, s.at));
       const e = s.explode;
       off = [[0, 0, 0], [20 * e, 0, 0], [6 * e, -5 * e, 0], [0, 15 * e, 0], [0, 6 * e, 0], [0, -1 * e, 0], [26 * e, 0, 0], [0, 0, 0]];
-      gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(.02, .16, .22, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(.1, .085, .05, 1); gl.clear(gl.COLOR_BUFFER_BIT);
       const fx = s.at[0] - s.eye[0], fz = s.at[2] - s.eye[2], fl = Math.hypot(fx, fz) || 1;
       const hz = 1 - project([s.eye[0] + fx / fl * 800, s.eye[1] - 8, s.eye[2] + fz / fl * 800])[1] / H * 2;
       gl.useProgram(sky); gl.disableVertexAttribArray(1); gl.bindBuffer(gl.ARRAY_BUFFER, bufQ); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -219,7 +219,7 @@ window.Bridge = (() => {
       gl.useProgram(pr); gl.enableVertexAttribArray(1);
       gl.uniformMatrix4fv(U.uVP, false, vp); gl.uniform3fv(U.uOff, off.flat()); gl.uniform3fv(U.uEye, s.eye); gl.uniform1f(U.uFar, Math.max(90, Math.hypot(s.eye[0] - s.at[0], s.eye[1] - s.at[1], s.eye[2] - s.at[2])));
       gl.uniform1f(U.uTime, s.time); gl.uniform1f(U.uForm, s.form); gl.uniform1f(U.uBuild, s.build); gl.uniform1f(U.uScan, s.scan);
-      gl.uniform1f(U.uPx, dpr * Math.max(.75, Math.min(1.15, H / 850))); gl.uniform1f(U.uHot, s.hotPart); gl.uniform1f(U.uHotAmt, s.hot);
+      gl.uniform1f(U.uPx, dpr * Math.max(.75, Math.min(1.15, H / 700))); gl.uniform1f(U.uHot, s.hotPart); gl.uniform1f(U.uHotAmt, s.hot);
       gl.uniform2fv(U.uPtr, s.ptr); gl.uniform1f(U.uAspect, W / H);
       use(bufP); gl.uniform1f(U.uLine, 0); gl.uniform1f(U.uAlpha, 1);
       gl.uniform1f(U.uMirror, 1); gl.drawArrays(gl.POINTS, 0, geo.structure);
