@@ -107,7 +107,10 @@ h1 span{display:block;white-space:nowrap}
 .line li::before{content:"";position:absolute;z-index:1;left:calc(var(--at) - 6px);top:8px;width:14px;height:14px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 6px var(--ground)}
 .line .study::before{background:var(--ground);border:3px solid var(--blue)}
 .line .when{font-size:17px;padding-top:2px}
-.line div{padding-left:40px}.line div p{margin-top:4px;max-width:46ch;color:var(--soft)}
+.line li>div{padding-left:40px}
+.line .study>div{display:flex;align-items:flex-start;gap:24px}
+.school{flex:none;width:148px;height:auto;border-radius:12px}
+.line div p{margin-top:4px;max-width:46ch;color:var(--soft)}
 
 /* research */
 .papers{display:grid;grid-template-columns:1fr 1fr;gap:24px}
@@ -154,7 +157,7 @@ footer{font-size:15px}
   .reach a{padding:18px 20px;gap:0 16px;font-size:17px}
   .line{--at:6px}
   .line li{grid-template-columns:minmax(0,1fr);padding-left:34px}
-  .line div{padding-left:0}.line .when{font-size:15px;padding-top:4px}
+  .line li>div{padding-left:0}.line .study>div{flex-direction:column;gap:14px;margin-top:10px}.school{width:132px}.line .when{font-size:15px;padding-top:4px}
 }
 @media (max-width:360px){.views button{padding:0 10px;font-size:14px}}
 /* phones held sideways */
