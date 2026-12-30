@@ -26,7 +26,7 @@ npx serve .
 
 ## Change the film
 
-Edit `film/film.js`, serve the folder, then render and encode. This needs Playwright and FFmpeg.
+Edit `film/film.js` (timing and camera) or `film/ui.js` (the redrawn screens), serve the folder, then render and encode. This needs Playwright and FFmpeg.
 
 ```
 node film/render.js http://localhost:3000/film/ frames 30 0 1
@@ -41,6 +41,6 @@ Push to `main`. GitHub Pages serves the root of the branch.
 
 ## Good to know
 
-- The film and the demo follow the real platform's screens and workflow, redrawn in code. Names, numbers and models are sample data. They contain no client data.
+- The film and the demo follow the real platform's screens and workflow, redrawn in code. Library totals and category counts are the platform's own, from December 2026. All other names, results and models are sample data.
 - With reduced motion turned on, the page shows still versions of the visuals.
 - Without WebGL or JavaScript, the photo and all text are still there.

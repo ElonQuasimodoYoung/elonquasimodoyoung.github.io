@@ -55,6 +55,10 @@ h1 span{display:block;white-space:nowrap}
 .big{font-size:clamp(20px,1.9vw,27px);line-height:1.4;margin-bottom:14px}
 .film{margin:0;border-radius:14px;overflow:hidden;background:#0a0d16}
 .film video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.scale{margin-top:clamp(56px,6vw,88px)}.scale h3{font-size:clamp(23px,2.3vw,32px)}
+.scale dl{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 24px;margin-top:20px}.scale dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:8px}
+.scale dt{color:var(--soft)}.scale dd{font-size:clamp(34px,4vw,56px);font-weight:600;font-stretch:110%;letter-spacing:-.025em;line-height:1}
+.scale .lead-n{grid-column:1/-1}.scale .lead-n dd{font-size:clamp(64px,10vw,148px);letter-spacing:-.045em;margin-left:-.04em}.scale .lead-n dt{font-size:clamp(17px,1.5vw,21px)}
 .try{margin-top:clamp(56px,6vw,88px)}
 .try>h3,.info h3{font-size:clamp(23px,2.3vw,32px)}
 .lead{max-width:40em;margin-top:8px;color:var(--soft)}
@@ -144,6 +148,7 @@ footer{font-size:15px}
   .film{margin-inline:calc(var(--gut)*-1);border-radius:0}
   .skills>div,.reach{grid-template-columns:minmax(0,1fr)}
   .skills{gap:24px}.skills h3{padding:0}.skills ul{gap:8px}.skills li{min-height:46px;padding:0 14px 0 12px}
+  .scale dl{grid-template-columns:1fr 1fr}
   .lifts li{grid-template-columns:1fr auto;gap:8px 16px;padding:16px 0}.lifts .bar{grid-column:1/-1;grid-row:2}.lifts b{font-size:30px}
   .payoff text{font-size:28px}
   .reach a{padding:18px 20px;gap:0 16px;font-size:17px}

@@ -13,7 +13,7 @@
   matchMedia('(min-width:821px)').addEventListener('change', () => setMenu(false));
 
   const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  $$('.band > h2, .intro-row, .film, .lab, .info > div, .bio, .skills > div, .reach li, .line li, .papers a, .hobby > div, .lifts li, .payoff').forEach(el => { el.classList.add('reveal'); seen.observe(el); });
+  $$('.band > h2, .intro-row, .film, .scale, .lab, .info > div, .bio, .skills > div, .reach li, .line li, .papers a, .hobby > div, .lifts li, .payoff').forEach(el => { el.classList.add('reveal'); seen.observe(el); });
 
   const links = new Map($$('#links a').map(a => [a.hash.slice(1), a]));
   const spy = new IntersectionObserver(es => es.forEach(e => { const a = links.get(e.target.id); if (a) e.isIntersecting ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }), { rootMargin: '-45% 0px -54% 0px' });
