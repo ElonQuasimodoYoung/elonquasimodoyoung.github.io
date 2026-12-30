@@ -85,7 +85,7 @@ window.Bridge = (() => {
   precision highp float;
   attribute vec3 aPos; attribute vec3 aMeta;
   uniform mat4 uVP; uniform vec3 uOff[8]; uniform vec3 uEye;
-  uniform float uFar,uTime,uForm,uBuild,uScan,uPx,uHot,uHotAmt,uMirror,uAlpha; uniform mediump float uLine;
+  uniform float uFar,uTime,uForm,uBuild,uScan,uPx,uHot,uHotAmt,uMirror,uAlpha,uOnly,uSweep,uNight; uniform mediump float uLine;
   uniform vec2 uPtr; uniform float uAspect;
   varying vec4 vCol;
   float h(float n){return fract(sin(n)*43758.5453);}
@@ -128,6 +128,10 @@ window.Bridge = (() => {
       else a*=1.-uHotAmt*.45;
       float w=smoothstep(7.,0.,abs(aPos.x-uScan)); col+=w*vec3(.2,.35,.6); a+=w*.4;
     }
+    if(uOnly>-.5) a*=step(abs(float(part)-uOnly),.5);
+    /* night light: cool points instead of evening bronze */
+    col=mix(col,vec3(.62,.74,1.)*(.45+.6*dot(col,vec3(.3,.6,.1))),uNight*(st&&abs(float(part)-uHot)<.5?1.-uHotAmt:1.));
+    if(uLine>.5) a*=step(aPos.x,uSweep);
     a*=mix(1.,.14,smoothstep(.75,2.3,near))*smoothstep(1.5,9.,dist);
     if(uLine>.5) a*=.62*d; else a*=.25+.75*d;
     if(uMirror>.5) a*=.3*smoothstep(-55.,-3.,p.y);
@@ -144,13 +148,14 @@ window.Bridge = (() => {
   /* evening sky and water, with the horizon where the camera puts it */
   const SKY_VS = `attribute vec2 aQ; varying vec2 vQ; void main(){vQ=aQ; gl_Position=vec4(aQ,0.,1.);}`;
   const SKY_FS = `
-  precision mediump float; varying vec2 vQ; uniform float uHz; uniform float uGlow;
+  precision mediump float; varying vec2 vQ; uniform float uHz; uniform float uGlow; uniform float uNight;
   float n(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
   void main(){
     float y=vQ.y-uHz, g=exp(-pow((vQ.x-uGlow)*.75,2.));
     vec3 sky=mix(vec3(.36,.30,.165),vec3(.135,.112,.062),1.-exp(-max(y,0.)*(2.6-g*1.1)));
     vec3 sea=mix(vec3(.175,.148,.085),vec3(.082,.07,.04),1.-exp(min(y,0.)*(3.4-g*1.2)));
     vec3 c=mix(sea,sky,smoothstep(-.006,.006,y))+vec3(.10,.08,.04)*g*exp(-abs(y)*7.);
+    c=mix(c,vec3(.34,.46,.86)*dot(c,vec3(.45,.45,.1))*1.15,uNight);
     gl_FragColor=vec4(c+(n(gl_FragCoord.xy*.01)-.5)*.012,1.);
   }`;
 
@@ -168,11 +173,11 @@ window.Bridge = (() => {
     return new Float32Array([f / asp, 0, 0, 0, 0, f, 0, 0, -sx, -sy, (r + n) / (n - r), -1, 0, 0, 2 * r * n / (n - r), 0]);
   }
 
-  function create(canvas) {
+  function create(canvas, opt = {}) {
     const gl = canvas.getContext('webgl', { alpha: false, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
     if (!gl) return null;
     const small = Math.min(innerWidth, innerHeight) < 600;
-    const geo = build(small ? 1.7 : 2.6);
+    const geo = build(opt.density || (small ? 1.7 : 2.6));
     let pr, sky, SU, bufQ, U, bufP, bufL, vp = new Float32Array(16), W = 1, H = 1, dpr = 1, off = [];
 
     function init() {
@@ -185,9 +190,9 @@ window.Bridge = (() => {
         if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
         return p;
       };
-      sky = program(SKY_VS, SKY_FS, 'aQ'); SU = { hz: gl.getUniformLocation(sky, 'uHz'), glow: gl.getUniformLocation(sky, 'uGlow') };
+      sky = program(SKY_VS, SKY_FS, 'aQ'); SU = { hz: gl.getUniformLocation(sky, 'uHz'), glow: gl.getUniformLocation(sky, 'uGlow'), night: gl.getUniformLocation(sky, 'uNight') };
       pr = program(VS, FS, 'aPos', 'aMeta');
-      U = {}; for (const n of ['uVP', 'uOff', 'uEye', 'uFar', 'uTime', 'uForm', 'uBuild', 'uScan', 'uPx', 'uHot', 'uHotAmt', 'uMirror', 'uLine', 'uAlpha', 'uPtr', 'uAspect']) U[n] = gl.getUniformLocation(pr, n);
+      U = {}; for (const n of ['uVP', 'uOff', 'uEye', 'uFar', 'uTime', 'uForm', 'uBuild', 'uScan', 'uPx', 'uHot', 'uHotAmt', 'uMirror', 'uLine', 'uAlpha', 'uPtr', 'uAspect', 'uOnly', 'uSweep', 'uNight']) U[n] = gl.getUniformLocation(pr, n);
       const buf = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); return b; };
       bufQ = buf(new Float32Array([-1, -1, 3, -1, -1, 3])); bufP = buf(geo.pts); bufL = buf(geo.lines);
       gl.enableVertexAttribArray(0);
@@ -211,18 +216,20 @@ window.Bridge = (() => {
       vp = mul(persp(s.fov, W / H, s.shift[0], s.shift[1]), view(s.eye, s.at));
       const e = s.explode;
       off = [[0, 0, 0], [20 * e, 0, 0], [6 * e, -5 * e, 0], [0, 15 * e, 0], [0, 6 * e, 0], [0, -1 * e, 0], [26 * e, 0, 0], [0, 0, 0]];
-      gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(.1, .085, .05, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.viewport(0, 0, canvas.width, canvas.height); const only = s.only ?? -1, night = s.night || 0;
+      gl.clearColor(.141, .122, .071, 1); gl.clear(gl.COLOR_BUFFER_BIT);
       const fx = s.at[0] - s.eye[0], fz = s.at[2] - s.eye[2], fl = Math.hypot(fx, fz) || 1;
       const hz = 1 - project([s.eye[0] + fx / fl * 800, s.eye[1] - 8, s.eye[2] + fz / fl * 800])[1] / H * 2;
       gl.useProgram(sky); gl.disableVertexAttribArray(1); gl.bindBuffer(gl.ARRAY_BUFFER, bufQ); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      gl.uniform1f(SU.hz, hz); gl.uniform1f(SU.glow, s.shift[0] * 1.6); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.uniform1f(SU.hz, hz); gl.uniform1f(SU.glow, s.shift[0] * 1.6); gl.uniform1f(SU.night, night); if (only < 0) gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.useProgram(pr); gl.enableVertexAttribArray(1);
       gl.uniformMatrix4fv(U.uVP, false, vp); gl.uniform3fv(U.uOff, off.flat()); gl.uniform3fv(U.uEye, s.eye); gl.uniform1f(U.uFar, Math.max(90, Math.hypot(s.eye[0] - s.at[0], s.eye[1] - s.at[1], s.eye[2] - s.at[2])));
       gl.uniform1f(U.uTime, s.time); gl.uniform1f(U.uForm, s.form); gl.uniform1f(U.uBuild, s.build); gl.uniform1f(U.uScan, s.scan);
-      gl.uniform1f(U.uPx, dpr * Math.max(.75, Math.min(1.15, H / 700))); gl.uniform1f(U.uHot, s.hotPart); gl.uniform1f(U.uHotAmt, s.hot);
+      gl.uniform1f(U.uPx, dpr * (opt.px || 1) * Math.max(.75, Math.min(1.15, H / 700)));
+      gl.uniform1f(U.uOnly, only); gl.uniform1f(U.uSweep, s.sweep ?? 999); gl.uniform1f(U.uNight, night); gl.uniform1f(U.uHot, s.hotPart); gl.uniform1f(U.uHotAmt, s.hot);
       gl.uniform2fv(U.uPtr, s.ptr); gl.uniform1f(U.uAspect, W / H);
       use(bufP); gl.uniform1f(U.uLine, 0); gl.uniform1f(U.uAlpha, 1);
-      gl.uniform1f(U.uMirror, 1); gl.drawArrays(gl.POINTS, 0, geo.structure);
+      gl.uniform1f(U.uMirror, 1); if (only < 0) gl.drawArrays(gl.POINTS, 0, geo.structure);
       gl.uniform1f(U.uMirror, 0); gl.drawArrays(gl.POINTS, 0, geo.pts.length / 6);
       if (s.wire > .01) { use(bufL); gl.uniform1f(U.uLine, 1); gl.uniform1f(U.uAlpha, s.wire); gl.drawArrays(gl.LINES, 0, geo.lines.length / 6); }
     }
@@ -242,7 +249,13 @@ window.Bridge = (() => {
       for (const q of sample) if (q[3] === part && q[4] <= built && (!test || test(q))) { const [x, y, w] = project(q, part); if (w < 1) continue; n++; if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; if (y > d) d = y; }
       return n > 6 ? [a, b, c, d] : null;
     }
-    return { draw, resize, project, bounds, get size() { return [W, H]; } };
+    /* nearest point of the structure to a screen position, for measuring */
+    function pick(px, py, reach = 40) {
+      let best = null, bd = reach;
+      for (const q of sample) { const [x, y, w] = project(q, q[3]); if (w < 1) continue; const d = Math.hypot(x - px, y - py) + w * .03; if (d < bd) { bd = d; best = q; } }
+      return best && { at: best.slice(0, 3), part: best[3] };
+    }
+    return { draw, resize, project, bounds, pick, get size() { return [W, H]; } };
   }
   return { create, PART };
 })();
