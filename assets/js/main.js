@@ -13,7 +13,7 @@
   matchMedia('(min-width:821px)').addEventListener('change', () => setMenu(false));
 
   const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  $$('.band > h2, .intro-row, .film, .scale, .lab, .info > div, .bio, .skills > div, .reach li, .line li, .papers a, .hobby > div, .lifts li, .payoff').forEach(el => { el.classList.add('reveal'); seen.observe(el); });
+  $$('.band > h2, .intro-row, .film, .scale, .tour, .info > div, .bio, .skills > div, .reach li, .line li, .papers a, .hobby > div, .lifts li, .payoff').forEach(el => { el.classList.add('reveal'); seen.observe(el); });
 
   const links = new Map($$('#links a').map(a => [a.hash.slice(1), a]));
   const spy = new IntersectionObserver(es => es.forEach(e => { const a = links.get(e.target.id); if (a) e.isIntersecting ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }), { rootMargin: '-45% 0px -54% 0px' });
@@ -75,89 +75,112 @@
     else if (!film.paused) { auto = true; film.pause(); setTimeout(() => { auto = false; }, 100); }
   }, { threshold: .4 }).observe(film);
 
-  /* ---------- sign-off demo ---------- */
-  const lab = $('#lab'), view = $('#view'); let v3 = null, two = null;
-  try { v3 = window.Viewer && Viewer.create($('canvas', view)); } catch (e) { console.warn('3D view unavailable:', e.message); }
-  if (!v3) { $('.try').hidden = true; }
+  /* ---------- 3D tour: one bridge, five steps ---------- */
+  const tour = $('#tour'), stage = $('#stage'); let v3 = null;
+  try { v3 = window.Viewer && Viewer.create($('canvas', stage)); } catch (e) { console.warn('3D view unavailable:', e.message); }
+  if (!v3) tour.classList.add('flat');
   else {
-    const cv = v3.canvas, svg = $('.over svg'), rule = $('line', svg), dots = $$('circle', svg), dist = $('#dist'), help = $('#help');
-    const press = (list, on) => list.forEach(b => b.setAttribute('aria-pressed', b === on));
-    const touch = matchMedia('(hover:none)').matches, SHOWN = [[1, 1, 1, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 0, 0, 0], [1, 1, 1, 1, 1, 1, 0, 0]];
-    const els = $$('#els button'), checks = $$('[data-check]', lab), vers = $$('[data-ver]', lab), tabs = $$('[role=tab]', lab), names = els.map(b => b.textContent);
-    let az = .42, el = .12, vaz = 0, drag = null, idle = 9, swing = 0, version = 2, part = -1, night = false, measure = false, signed = false, comparing = false;
-    let ends = [];
-    const s = { night: 0, ghost: 0, hot: Array(8).fill(0), show: [...SHOWN[2]] };
+    tour.classList.add('live');
+    const cv = v3.canvas, svg = $('svg', stage), rule = $('line', svg), dots = $$('circle', svg), dist = $('#dist'), hint = $('#hint'), tools = $('#tools'), cut = $('#cut'), tagA = $('#tag-a'), tagB = $('#tag-b');
+    const items = $$('#steps li'), heads = items.map(li => $('button', li)), touch = matchMedia('(hover:none)').matches, tap = touch ? 'Tap' : 'Click';
+    /* name, category, material, size, pieces, level of detail; then how far the part moves when the bridge is pulled apart */
+    const PARTS = [
+      ['Bored piles', 'Foundations', 'Reinforced concrete', '760 mm wide, 3.0 m long', 18, 'LoD 300', [0, 0, 0]],
+      ['Pile caps', 'Foundations', 'Reinforced concrete', '3.4 × 9.4 × 0.8 m', 3, 'LoD 300', [0, 1.5, 0]],
+      ['Pier', 'Substructure', 'Reinforced concrete', '4.3 m high', 1, 'LoD 350', [0, 2.7, 0]],
+      ['Abutments', 'Substructure', 'Reinforced concrete', '10.0 m wide', 2, 'LoD 350', [3.4, 2.7, 0]],
+      ['Bearings', 'Bearings', 'Rubber and steel', '560 × 600 mm', 20, 'LoD 350', [0, 4, 0]],
+      ['Girders', 'Superstructure', 'Structural steel', '11.9 m long', 10, 'LoD 350', [.5, 5.2, 0]],
+      ['Deck slab', 'Superstructure', 'Reinforced concrete', '32.0 × 10.0 m', 1, 'LoD 350', [0, 7, 0]],
+      ['Road surface', 'Pavement', 'Asphalt', '8.6 m wide', 1, 'LoD 300', [0, 8.6, 0]],
+      ['Traffic barriers', 'Road safety', 'Concrete and steel rail', '24.0 m long', 2, 'LoD 350', [0, 9.9, 1.6]],
+      ['Traffic signal', 'Traffic control', 'Galvanised steel', '6.6 m arm', 1, 'LoD 350', [2.4, 9.9, 0]],
+      ['Road sign', 'Traffic control', 'Aluminium', '780 × 980 mm', 1, 'LoD 300', [2.4, 9.9, 0]]
+    ], N = PARTS.length, MOVE = [...PARTS.map(p => p[6]), [0, 0, 0]], ONE = Array(N + 1).fill(1), V1 = ONE.map((_, i) => +(i !== 8 && i !== 9)), ADDED = ONE.map((_, i) => +(i === 8 || i === 9));
+    const SPANS = { Length: [[-16, 9.6, 5], [16, 9.6, 5]], Width: [[-15.9, 9.62, -5], [-15.9, 9.62, 5]], Girder: [[.2, 8.35, 4.3], [12.1, 8.35, 4.3]] };
+    /* camera for each step: turn, tilt, size, look-at height, pulled apart */
+    const CAMS = [[-.62, .2, 1, 6.6, 0], [-.7, .16, .8, 10.6, 1], [-.58, .2, .92, 8.6, .5], [-.5, .24, 1.04, 6.8, 0], [-.62, .26, 1.04, 7, 0]];
+    const hot = ONE.map(() => 0), now = { zoom: 1, y: 8, apart: 1, ghost: 0, wipe: 0 };
+    let step = 0, az = -1.25, el = .3, vaz = 0, swing = 0, phase = 0, idle = 9, drag = null, fly = 1, met = false;
+    let size = 1, apart = 0, part = -1, over = -1, ends = [], span = '', split = .5;
     resizers.push(v3.resize);
 
-    const say = () => {
-      help.textContent = !measure ? 'Drag to rotate' : ends.length === 1 ? (touch ? 'Tap the second point' : 'Click the second point') : ends.length ? (touch ? 'Tap to measure again' : 'Click to measure again') : (touch ? 'Tap two points on the object' : 'Click two points on the object');
-      view.classList.toggle('aim', measure);
+    const say = () => { hint.textContent = step === 2 ? `${tap} a part to see its data` : step === 3 ? (ends.length === 1 ? `${tap} the second point` : `${tap} any two points to measure`) : 'Drag to turn'; stage.classList.toggle('aim', step === 3); };
+    const setPart = p => {
+      part = p; const d = PARTS[p], out = $('output', tools); if (out) out.textContent = d[0];
+      $('#data').replaceChildren(...[['Object', d[0]], ['Category', d[1]], ['Material', d[2]], ['Size', d[3]], ['Pieces', d[4]], ['Level of detail', d[5]]].map(([k, v]) => { const r = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; r.append(a, b); return r; }));
     };
-    const status = () => {
-      const done = checks.filter(b => b.disabled).length;
-      $('#signoff').disabled = signed || done < 3 || version !== 2;
-      $('#state').textContent = signed ? 'Signed off' : done === 3 ? 'Ready to sign off' : 'Wait for sign off'; $('#state').className = 'chip ' + (signed ? 'ok' : 'blue');
-      $('#ver').textContent = version === 0 ? 'Initial version' : `V${version}` + (version === 2 && !signed ? ' · Draft' : ''); $('#ver').className = 'chip ' + (version === 2 && !signed ? 'warn' : version ? 'ok' : '');
-      $('#card').classList.toggle('done', signed); $('#cardhead').textContent = signed ? 'Signed off' : done === 3 ? 'All checks approved' : 'Awaiting sign-off'; $('#again').hidden = !done;
+    const measure = n => { span = n; ends = SPANS[n] || []; $$('button', tools).forEach(b => b.setAttribute('aria-pressed', b.textContent === n)); say(); };
+    const slider = (label, value, set) => { tools.innerHTML = `<label>${label}<input type="range" min="0" max="100" value="${Math.round(value * 100)}"></label>`; $('input', tools).addEventListener('input', e => { set(e.target.value / 100); idle = 0; }); };
+    const TOOLS = [
+      () => slider('Zoom', .25, x => { size = .8 + x * 1.6; }),
+      () => slider('Pull apart', 1, x => { apart = x; }),
+      () => { tools.innerHTML = '<button type="button" aria-label="Previous part">←</button><output></output><button type="button" aria-label="Next part">→</button>'; $$('button', tools).forEach((b, i) => b.addEventListener('click', () => setPart((part + (i ? 1 : N - 1)) % N))); setPart(part < 0 ? 5 : part); },
+      () => { tools.innerHTML = Object.keys(SPANS).map(n => `<button type="button">${n}</button>`).join(''); $$('button', tools).forEach(b => b.addEventListener('click', () => measure(b.textContent))); measure('Length'); },
+      () => slider('Compare', .5, x => { split = x; })
+    ];
+    const go = n => {
+      step = n; items.forEach((li, i) => { li.classList.toggle('on', i === n); heads[i].setAttribute('aria-expanded', i === n); });
+      ends = []; span = ''; over = -1; size = 1.2; split = .5; apart = CAMS[n][4]; az += swing; swing = vaz = 0; fly = 1; idle = 0; az = CAMS[n][0] + Math.atan2(Math.sin(az - CAMS[n][0]), Math.cos(az - CAMS[n][0]));
+      TOOLS[n](); say();
     };
-    const setVersion = n => {
-      version = n; press(vers, vers[n]); ends = []; if (part >= 0 && !SHOWN[n][part]) setPart(-1);
-      els.forEach((b, i) => { b.disabled = !SHOWN[n][i]; }); $('.els h5 i').textContent = SHOWN[n].filter(Boolean).length; setPart(part); say(); status();
-    };
-    const setPart = p => { part = p; press(els, els[p]); $('#f-el').textContent = p < 0 ? `All ${SHOWN[version].filter(Boolean).length} elements` : names[p]; };
+    heads.forEach((b, i) => b.addEventListener('click', () => {
+      go(i);
+      /* when the view sits above the steps, keep the open step clear of it */
+      const r = stage.getBoundingClientRect(), y = items[i].getBoundingClientRect();
+      if (y.left < r.right && r.left < y.right && y.top < r.bottom) scrollBy({ top: y.top - r.bottom - 8, behavior: 'instant' });
+    }));
 
-    els.forEach((b, i) => b.addEventListener('click', () => setPart(part === i ? -1 : i)));
-    vers.forEach((b, i) => b.addEventListener('click', () => setVersion(i)));
-    checks.forEach(b => b.addEventListener('click', () => { b.disabled = true; b.textContent = 'Approved'; const c = b.previousElementSibling; c.textContent = 'Complete'; c.className = 'chip ok'; status(); (checks.find(x => !x.disabled) || $('#signoff')).focus({ preventScroll: true }); }));
-    $('#signoff').addEventListener('click', () => { signed = true; status(); });
-    $('#again').addEventListener('click', () => { signed = false; checks.forEach(b => { b.disabled = false; b.textContent = 'Approve'; const c = b.previousElementSibling; c.textContent = 'Not started'; c.className = 'chip'; }); status(); checks[0].focus({ preventScroll: true }); });
-    const light = n => { night = n; $('#day').setAttribute('aria-pressed', !n); $('#night').setAttribute('aria-pressed', n); view.classList.toggle('dark', n); };
-    $('#day').addEventListener('click', () => light(false)); $('#night').addEventListener('click', () => light(true));
-    $('#ruler').addEventListener('click', e => { measure = !measure; ends = []; e.currentTarget.setAttribute('aria-pressed', measure); say(); });
-    $('#home').addEventListener('click', () => { az = .42; el = .12; vaz = 0; swing = 0; setPart(-1); });
-    const open = b => { tabs.forEach(t => { const on = t === b; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $('#' + t.getAttribute('aria-controls')).hidden = !on; }); comparing = b.id === 't-comp'; if (b.id === 't-over' || comparing) setVersion(2); };
-    tabs.forEach((b, i) => { b.addEventListener('click', () => open(b)); b.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); const n = tabs[(i + d + 3) % 3]; n.focus(); open(n); } }); });
-
-    cv.addEventListener('pointerdown', e => { az += swing; swing = 0; drag = { x: e.clientX, y: e.clientY, far: 0 }; cv.setPointerCapture(e.pointerId); vaz = 0; });
+    const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    cv.addEventListener('pointerdown', e => { az += swing; swing = vaz = fly = 0; drag = { x: e.clientX, y: e.clientY, far: 0 }; cv.setPointerCapture(e.pointerId); });
+    let wait = 0;
     cv.addEventListener('pointermove', e => {
-      if (!drag) return;
+      if (!drag) { if (step === 2 && e.pointerType === 'mouse' && e.timeStamp > wait) { wait = e.timeStamp + 50; const h = v3.pick(...at(e), 0); over = h ? h.part : -1; cv.style.cursor = h ? 'pointer' : ''; } return; }
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag = { x: e.clientX, y: e.clientY, far: drag.far + Math.hypot(dx, dy) };
       if (drag.far < 5) return;
-      az -= dx * .008; vaz = -dx * .3; if (e.pointerType === 'mouse') el = clamp(el + dy * .005, -.05, 1.2);
+      az -= dx * .007; vaz = -dx * .25; if (e.pointerType === 'mouse') el = clamp(el + dy * .005, .03, 1.3);
     });
+    cv.addEventListener('pointerleave', () => { over = -1; cv.style.cursor = ''; });
     cv.addEventListener('pointerup', e => {
-      if (drag && drag.far < 6) {
-        const r = cv.getBoundingClientRect(), hit = v3.pick(e.clientX - r.left, e.clientY - r.top, e.pointerType === 'mouse' ? 12 : 26);
-        if (hit && measure) { ends = ends.length === 1 ? [ends[0], hit.at] : [hit.at]; say(); } else if (!measure) setPart(hit && hit.part !== part ? hit.part : -1);
+      if (drag && drag.far < 6 && (step === 2 || step === 3)) {
+        const hit = v3.pick(...at(e), e.pointerType === 'mouse' ? 9 : 22);
+        if (hit && step === 2) setPart(hit.part);
+        if (hit && step === 3) { const first = !span && ends.length === 1 ? ends[0] : null; measure(''); ends = first ? [first, hit.at] : [hit.at]; say(); }
       }
       drag = null; idle = 0;
     });
     cv.addEventListener('pointercancel', () => { drag = null; idle = 0; });
-    cv.addEventListener('keydown', e => { const k = { ArrowLeft: [-.14, 0], ArrowRight: [.14, 0], ArrowUp: [0, .1], ArrowDown: [0, -.1] }[e.key]; if (!k) return; e.preventDefault(); az += swing + k[0]; swing = 0; el = clamp(el + k[1], -.05, 1.2); idle = 0; });
+    cv.addEventListener('keydown', e => { const k = { ArrowLeft: [-.14, 0], ArrowRight: [.14, 0], ArrowUp: [0, .1], ArrowDown: [0, -.1] }[e.key]; if (!k) return; e.preventDefault(); az += swing + k[0]; swing = fly = 0; el = clamp(el + k[1], .03, 1.3); idle = 0; });
 
-    let phase = 0;
-    onScreen(lab, (t, dt) => {
+    const place = (e, x, y) => { e.style.transform = `translate(${x}px,${y}px)`; };
+    onScreen(stage, (t, dt) => {
+      if (!met) { const r = stage.getBoundingClientRect(); if (!calm && r.top > innerHeight * .72) return void (now.apart === 1 && t % 1 < .05 && v3.draw('bridge', { alpha: 0 })); met = true; }
       idle += dt;
-      if (!drag) { az += vaz * dt; vaz *= Math.exp(-dt * 4); if (!calm && idle > 2.5 && !measure) { phase += dt; } swing = lerp(swing, calm || measure || idle <= 2.5 ? swing : .34 * Math.sin(phase * .5), 1 - Math.exp(-dt * 3)); }
-      const k = calm ? 1 : 1 - Math.exp(-dt * 8), to = (a, b) => { const x = lerp(a, b, k); return Math.abs(x - b) < .004 ? b : x; };
-      s.night = to(s.night, night ? 1 : 0); s.ghost = to(s.ghost, part >= 0 ? 1 : 0); s.hot = s.hot.map((h, i) => to(h, i === part ? 1 : 0));
-      const [W, H] = v3.size, tall = W / H < 1.1;
-      v3.draw('signal', { az: az + swing, el, zoom: tall ? 1.16 : 1.22, at: [2.95, 3.1, 0], night: s.night, ghost: s.ghost, hot: s.hot, show: SHOWN[version] });
-      const on = measure && ends.length > 0; svg.classList.toggle('show', on); dist.classList.toggle('show', on && ends.length === 2);
+      const c = CAMS[step], [W, H] = v3.size, soft = r => calm ? 1 : 1 - Math.exp(-dt * r), to = (a, b, r = 5) => { const x = lerp(a, b, soft(r)); return Math.abs(x - b) < .0015 ? b : x; };
+      if (!drag) {
+        if (fly) { az = to(az, c[0], 3.4); el = to(el, c[1], 3.4); if (az === c[0] && el === c[1]) fly = 0; }
+        az += vaz * dt; vaz *= Math.exp(-dt * 4);
+        if (!calm && step !== 3) { if (idle > 3 && !fly) phase += dt; swing = lerp(swing, .22 * Math.sin(phase * .4), idle > 3 ? soft(2) : 0); }
+      }
+      now.zoom = to(now.zoom, c[2] * (step === 0 ? size / 1.2 : 1)); now.apart = to(now.apart, apart, 4); now.y = to(now.y, lerp(6.6, c[3], step === 1 ? apart : 1)); now.ghost = to(now.ghost, step === 2 ? .72 : 0);
+      if (step === 1) now.zoom = to(now.zoom, lerp(1, c[2], apart));
+      ONE.forEach((_, i) => { hot[i] = to(hot[i], step === 2 ? (i === part ? 1 : i === over ? .4 : 0) : 0, 9); });
+      const wide = W / H, o = { az: az + swing, el, zoom: now.zoom * (wide < 1.1 ? 1.1 : 1.22), at: [0, now.y, 0], shift: [0, .07], apart: now.apart, move: MOVE, tint: [.2, .42, 1] };
+      if (step === 4) {
+        v3.draw('bridge', { ...o, show: V1, clip: [0, split] });
+        v3.draw('bridge', { ...o, hot: ADDED, tint: [.16, .8, .36], clip: [split, 1] });
+        place(cut, split * W, 0); place(tagA, Math.min(split * W - tagA.offsetWidth - 14, W), 0); place(tagB, split * W + 14, 0);
+      } else v3.draw('bridge', { ...o, hot, ghost: now.ghost, show: ONE });
+      cut.classList.toggle('show', step === 4); tagA.classList.toggle('show', step === 4 && split * W > 110); tagB.classList.toggle('show', step === 4 && W - split * W > 110);
+      const on = step === 3 && ends.length > 0 && now.apart < .02; svg.classList.toggle('show', on); dist.classList.toggle('show', on && ends.length === 2);
       if (on) {
         const a = v3.project(ends[0]), b = ends[1] ? v3.project(ends[1]) : a;
         [['x1', a[0]], ['y1', a[1]], ['x2', b[0]], ['y2', b[1]]].forEach(([n, v]) => rule.setAttribute(n, v));
         [a, b].forEach((p, i) => { dots[i].setAttribute('cx', p[0]); dots[i].setAttribute('cy', p[1]); });
-        if (ends[1]) { dist.textContent = Math.hypot(...ends[0].map((v, i) => v - ends[1][i])).toFixed(2) + ' m'; dist.style.transform = `translate(${clamp((a[0] + b[0]) / 2 - dist.offsetWidth / 2, 8, W - dist.offsetWidth - 66)}px,${clamp((a[1] + b[1]) / 2 - 44, 8, H - 40)}px)`; }
-      }
-      if (comparing) {
-        if (!two) { const c = document.createElement('canvas'); c.style.cssText = 'position:fixed;left:-9999px;width:10px;height:10px'; c.setAttribute('aria-hidden', 'true'); document.body.append(c); two = Viewer.create(c, { dpr: Math.min(devicePixelRatio || 1, 2) }); }
-        const A = $('#c-a'), w = A.clientWidth, h = A.clientHeight;
-        if (two.size[0] !== w || two.size[1] !== h) { two.canvas.style.width = w + 'px'; two.canvas.style.height = h + 'px'; two.resize(); }
-        [[A, 1], [$('#c-b'), 2]].forEach(([c, n]) => { if (c.width !== two.canvas.width || c.height !== two.canvas.height) { c.width = two.canvas.width; c.height = two.canvas.height; } two.draw('signal', { az: az + swing, el, zoom: 2, at: [.5, 2.75, 0], show: SHOWN[n], hot: [0, 0, 0, 0, 0, n === 2 ? 1 : 0, 0, 0] }); const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.drawImage(two.canvas, 0, 0); });
+        if (ends[1]) { dist.textContent = Math.hypot(...ends[0].map((v, i) => v - ends[1][i])).toFixed(2) + ' m'; place(dist, clamp((a[0] + b[0]) / 2 - dist.offsetWidth / 2, 8, W - dist.offsetWidth - 8), clamp((a[1] + b[1]) / 2 - 46, 8, H - 40)); }
       }
     });
-    status();
+    go(0); size = 1.2; now.apart = calm ? 0 : 1;
   }
 
   requestAnimationFrame(loop);
