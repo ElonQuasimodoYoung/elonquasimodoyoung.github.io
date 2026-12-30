@@ -55,10 +55,6 @@ h1 span{display:block;white-space:nowrap}
 .big{font-size:clamp(18px,1.4vw,21px);line-height:1.4;margin-bottom:14px}
 .film{margin:0;border-radius:14px;overflow:hidden;background:#0a0d16}
 .film video{display:block;width:100%;height:auto;aspect-ratio:16/9}
-.scale{margin-top:clamp(56px,6vw,88px)}.scale h3{font-size:clamp(20px,1.6vw,24px)}
-.scale dl{display:grid;grid-template-columns:2.2fr repeat(4,1fr);gap:28px 24px;margin-top:20px}.scale dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:8px}
-.scale dt{color:var(--soft)}.scale dd{font-size:clamp(26px,2.4vw,36px);font-weight:600;font-stretch:110%;letter-spacing:-.025em;line-height:1}
-.scale .lead-n dt{max-width:17em}
 .tour{margin-top:clamp(56px,6vw,88px)}
 .tour>h3,.info h3{font-size:clamp(20px,1.6vw,24px)}
 .lead{max-width:40em;margin-top:8px;color:var(--soft)}
@@ -179,7 +175,6 @@ footer{font-size:15px}
   .film{margin-inline:calc(var(--gut)*-1);border-radius:0}
   .skills>div,.reach{grid-template-columns:minmax(0,1fr)}
   .skills{gap:24px}.skills h3{padding:0}.skills ul{gap:8px}.skills li{min-height:46px;padding:0 14px 0 12px}
-  .scale dl{grid-template-columns:1fr 1fr}.scale .lead-n{grid-column:1/-1}
   .lifts li{grid-template-columns:1fr auto;gap:8px 16px;padding:16px 0}.lifts .bar{grid-column:1/-1;grid-row:2}.lifts b{font-size:30px}
   .payoff text{font-size:28px}
   .reach a{padding:18px 20px;gap:0 16px;font-size:17px}

@@ -41,6 +41,6 @@ Push to `main`. GitHub Pages serves the root of the branch.
 
 ## Good to know
 
-- The film follows the real platform's screens and workflow, redrawn in code. The bridge in the 3D tour is an example made for this page. Library totals and category counts are the platform's own, from December 2026. All other names, results and models are sample data.
+- The film follows the real platform's screens and workflow, redrawn in code. The bridge in the 3D tour is an example made for this page. Names, results and models are sample data. The site gives no totals, because the platform keeps growing.
 - With reduced motion turned on, the page shows still versions of the visuals.
 - Without WebGL or JavaScript, the photo and all text are still there.
