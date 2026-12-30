@@ -8,7 +8,8 @@ window.Rain = canvas => {
     W = canvas.clientWidth; H = canvas.clientHeight; F = 15 * scale; CW = 21 * scale; RH = 19 * scale;
     canvas.width = Math.round(W * d); canvas.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0);
   };
-  const draw = t => {
+  /* dim quiets the whole field; the code stays brighter around a point */
+  const draw = (t, dim = 1, near) => {
     g.clearRect(0, 0, W, H); g.font = `500 ${F}px ui-monospace, "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
     const rows = Math.ceil(H / RH), cols = Math.ceil(W / CW);
     for (let c = 0; c < cols; c++) {
@@ -17,7 +18,8 @@ window.Rain = canvas => {
       for (let k = 0; k < trail; k++) {
         const r = head - k; if (r < 0 || r >= rows) continue;
         const ch = line[r % (line.length + 3)]; if (!ch || ch === ' ') continue;
-        g.globalAlpha = k === 0 ? 1 : (1 - k / trail) ** 1.2 * .85; g.fillStyle = k === 0 ? '#e9fff0' : k < 3 ? '#9dffba' : '#3be477';
+        let a = dim; if (near) { const dx = c * CW - near[0], dy = r * RH - near[1], q = dx * dx + dy * dy; if (q < 48400) a += (Math.max(.62, dim) - dim) * (1 - q / 48400); }
+        g.globalAlpha = a * (k === 0 ? 1 : (1 - k / trail) ** 1.2 * .85); g.fillStyle = k === 0 ? '#e9fff0' : k < 3 ? '#9dffba' : '#3be477';
         g.fillText(ch, c * CW + CW / 2, r * RH + RH / 2);
       }
     }

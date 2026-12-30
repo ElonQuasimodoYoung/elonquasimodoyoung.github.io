@@ -36,6 +36,8 @@ window.Viewer = (() => {
         for (let i = 0; i < rings.length - 1; i++) for (let k = 0; k < seg; k++) { const a = rings[i][k], b = rings[i][k + 1], e = rings[i + 1][k + 1], f = rings[i + 1][k]; quad(a.p, b.p, e.p, f.p, c, 0, [a.n, b.n, e.n, f.n]); }
         [[0, 1], [rings.length - 1, 0]].forEach(([i, rev]) => { for (let k = 0; k < seg; k++) { const a = rings[i][k].p, b = rings[i][k + 1].p; rev ? tri(pts[i], b, a, c) : tri(pts[i], a, b, c); } });
       },
+      /* a flat ring segment on the ground */
+      band: (r0, r1, a0, a1, c, glow, n = 2) => { c = hex(c); const q = (r, i) => { const a = a0 + (a1 - a0) * i / n; return [r * Math.cos(a), 0, r * Math.sin(a)]; }; for (let i = 0; i < n; i++) quad(q(r0, i), q(r0, i + 1), q(r1, i + 1), q(r1, i), c, glow); },
       disc: (p, dir, r, c, glow = 0) => { c = hex(c); const [u, w] = frame(dir); for (let k = 0; k < 24; k++) { const q = a => add(add(p, u, r * Math.cos(a)), w, r * Math.sin(a)); tri(p, q(k / 24 * 6.28318), q((k + 1) / 24 * 6.28318), c, glow); } },
       /* a flat outline (convex pieces) pushed along z */
       prism: (polys, z0, z1, c = CONC, map = p => p) => {
@@ -125,6 +127,7 @@ window.Viewer = (() => {
       g.part(8); for (const z of S) { g.prism([[[4.38, 9.54], [4.96, 9.54], [4.96, 9.75], [4.38, 9.75]], [[4.38, 9.75], [4.96, 9.75], [4.88, 10.35], [4.64, 10.35]]], -12, 12, '#dedcd5', p => [p[2], p[1], p[0] * z]); g.tube([[-12, 10.72, z * 4.76], [12, 10.72, z * 4.76]], .055, STEEL, .055, 10); for (let i = 0; i < 13; i++) g.box(-11.7 + i * 1.95, 10.52, z * 4.76, .08, .4, .08, STEEL); }
       g.place('signal', 9, [13.6, 8.64, -4.6], -Math.PI / 2); g.place('sign', 10, [-14, 9.54, -4.65], -Math.PI / 2);
       g.part(11); for (let i = -15; i <= 15; i++) { g.box(i * 2, 0, 0, .035, .001, 60, '#7da9ff'); g.box(0, 0, i * 2, 60, .001, .035, '#7da9ff'); }
+      g.band(20.4, 20.48, 0, 6.28318, '#9dc0ff', .5, 96); for (let i = 0; i < 72; i++) { const a = i / 72 * 6.28318; g.band(20.7, i % 6 ? 21.1 : 21.7, a - .0022, a + .0022, '#9dc0ff', i % 6 ? .35 : .8, 1); }
       return { at: [0, 7.6, 0], r: 17, floor: 0, grid: 11 };
     },
     kerb: g => {
@@ -139,12 +142,16 @@ varying vec3 vN,vC,vP;varying float vG,vH;
 void main(){int i=int(q.x+.5);float s=0.,h=0.;vec3 o=vec3(0.);for(int k=0;k<12;k++)if(k==i){s=uShow[k];h=uHot[k];o=uOff[k];}
 vec3 P=p+vec3(sign(p.x)*o.x,o.y,sign(p.z)*o.z)*uApart,w=P;if(uShadow>.5)w=vec3(P.xz-uL.xz/uL.y*(P.y-uFloor),uFloor-.01).xzy;
 vN=n;vC=c;vP=P;vG=q.y;vH=h;gl_Position=s<.5?vec4(2.,2.,2.,1.):uM*vec4(w,1.);}`;
-  const FS = `precision highp float;varying vec3 vN,vC,vP;varying float vG,vH;uniform highp float uShadow;uniform float uNight,uGhost,uAlpha,uGrid;uniform highp vec3 uL;uniform vec3 uE,uTint;
-void main(){if(uGrid>.5){float k=(1.-smoothstep(6.,29.,length(vP.xz)))*.5;gl_FragColor=vec4(vC*k,k);return;}if(uShadow>.5){gl_FragColor=vec4(0.,0.,0.,1.)*.3*uAlpha;return;}
+  const FS = `precision highp float;varying vec3 vN,vC,vP;varying float vG,vH;uniform highp float uShadow;uniform float uNight,uGhost,uAlpha,uGrid,uScan;uniform highp vec3 uL;uniform vec3 uE,uTint;
+float ln(float x){return smoothstep(.455,.5,abs(fract(x)-.5));}
+void main(){if(uGrid>.5){float k=vG>0.?vG:(1.-smoothstep(6.,29.,length(vP.xz)))*.5;gl_FragColor=vec4(vC*k,k);return;}if(uShadow>.5){gl_FragColor=vec4(0.,0.,0.,1.)*.3*uAlpha;return;}
 vec3 N=normalize(vN),V=normalize(uE-vP),H=normalize(V+uL);if(dot(N,V)<0.)N=-N;
+float edge=exp(-abs(vP.x-uScan)*1.7);
+if(vP.x>uScan){float rim=pow(1.-abs(dot(N,V)),1.6),g=max(max(ln(vP.x)*(1.-abs(N.x)),ln(vP.y)*(1.-abs(N.y))),ln(vP.z)*(1.-abs(N.z)));
+vec3 h=vec3(.33,.56,1.)*(.13+.55*rim+.75*g)+vec3(.45,1.,.62)*edge;float k=min(1.,.2+.5*rim+.6*g+edge)*uAlpha;gl_FragColor=vec4(min(h,1.)*k,k);return;}
 float d=max(dot(N,uL),0.),f=max(dot(N,normalize(vec3(-uL.x,.25,-uL.z))),0.),s=pow(max(dot(N,H),0.),38.)*.28;
 vec3 day=vC*(.30+.22*N.y+.92*d+.2*f)+s,ngt=vC*(vec3(.13,.15,.2)+.07*N.y+vec3(.3,.34,.42)*d+vec3(.22,.17,.1)*f)+s*.35;
-vec3 c=mix(day,ngt,uNight)+vC*vG*(1.3+uNight);c=mix(c,uTint*(.35+.75*d+.2*f),vH*.72);
+vec3 c=mix(day,ngt,uNight)+vC*vG*(1.3+uNight)+vec3(.3,.95,.5)*edge;c=mix(c,uTint*(.35+.75*d+.2*f),vH*.72);
 float a=mix(1.,.16+.84*vH,uGhost)*uAlpha;gl_FragColor=vec4(pow(min(c,1.),vec3(1./2.2))*a,a);}`;
 
   const PARTS = 12, fill = (a, v = 0) => Array.from({ length: PARTS }, (_, i) => a && i < a.length ? a[i] : a ? 0 : v);
@@ -155,13 +162,13 @@ float a=mix(1.,.16+.84*vH,uGhost)*uAlpha;gl_FragColor=vec4(pow(min(c,1.),vec3(1.
     for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h)); gl.attachShader(pr, h); }
     ['p', 'n', 'c', 'q'].forEach((n, i) => gl.bindAttribLocation(pr, i, n)); gl.linkProgram(pr); gl.useProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(pr));
-    const U = {}; ['uM', 'uShadow', 'uFloor', 'uL', 'uShow', 'uHot', 'uNight', 'uGhost', 'uAlpha', 'uE', 'uTint', 'uOff', 'uApart', 'uGrid'].forEach(n => { U[n] = gl.getUniformLocation(pr, n); });
+    const U = {}; ['uM', 'uShadow', 'uFloor', 'uL', 'uShow', 'uHot', 'uNight', 'uGhost', 'uAlpha', 'uE', 'uTint', 'uOff', 'uApart', 'uGrid', 'uScan'].forEach(n => { U[n] = gl.getUniformLocation(pr, n); });
     const bufs = {}, size = [1, 1]; let M = null, cam = null, cur = null, vis = null, off = null, gap = 0;
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const resize = () => { const d = dpr || Math.min(devicePixelRatio || 1, 2); size[0] = canvas.clientWidth || 1; size[1] = canvas.clientHeight || 1; canvas.width = Math.round(size[0] * d); canvas.height = Math.round(size[1] * d); };
     const L = unit([.55, 1, .7]);
     const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
-    const draw = (name, { az = .6, el = .2, zoom = 1, at, shift = [0, 0], night = 0, show, hot, ghost = 0, alpha = 1, tint = [.13, .72, .33], shadow = 1, apart = 0, move, clip } = {}) => {
+    const draw = (name, { az = .6, el = .2, zoom = 1, at, shift = [0, 0], night = 0, show, hot, ghost = 0, alpha = 1, tint = [.13, .72, .33], shadow = 1, apart = 0, move, clip, scan = 1e4 } = {}) => {
       const m = cur = model(name), [W, H] = size, asp = W / H, fov = .5, t = at || m.at;
       const d = m.r / Math.sin(fov / 2) / Math.min(1, asp * .92) / zoom;
       const eye = [t[0] + d * Math.sin(az) * Math.cos(el), t[1] + d * Math.sin(el), t[2] + d * Math.cos(az) * Math.cos(el)];
@@ -174,7 +181,7 @@ float a=mix(1.,.16+.84*vH,uGhost)*uAlpha;gl_FragColor=vec4(pow(min(c,1.),vec3(1.
       gl.viewport(0, 0, canvas.width, canvas.height); clip ? (gl.enable(gl.SCISSOR_TEST), gl.scissor(Math.round(clip[0] * canvas.width), 0, Math.round(clip[1] * canvas.width) - Math.round(clip[0] * canvas.width), canvas.height)) : gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
       gl.uniformMatrix4fv(U.uM, false, M); gl.uniform3fv(U.uL, L); gl.uniform3fv(U.uE, eye); gl.uniform3fv(U.uTint, tint); gl.uniform1f(U.uFloor, m.floor);
       gl.uniform1f(U.uNight, night); gl.uniform1f(U.uGhost, ghost); gl.uniform1f(U.uAlpha, alpha);
-      gl.uniform3fv(U.uOff, off.flat()); gl.uniform1f(U.uApart, gap); gl.uniform1f(U.uGrid, 0);
+      gl.uniform3fv(U.uOff, off.flat()); gl.uniform1f(U.uApart, gap); gl.uniform1f(U.uScan, scan); gl.uniform1f(U.uGrid, 0);
       const all = vis.map((v, i) => i === m.grid ? 0 : v), h = fill(hot); gl.uniform1fv(U.uHot, h);
       const pass = s => { gl.uniform1fv(U.uShow, s); gl.drawArrays(gl.TRIANGLES, 0, m.count); };
       if (shadow) { gl.uniform1f(U.uShadow, 1); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); gl.depthMask(false); pass(all); gl.disable(gl.STENCIL_TEST); gl.depthMask(true); }

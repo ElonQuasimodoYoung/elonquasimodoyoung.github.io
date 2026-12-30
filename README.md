@@ -8,8 +8,8 @@ Plain HTML, CSS and JavaScript. There is no build step and no runtime dependency
 | --- | --- |
 | `index.html` | All page content |
 | `assets/css/style.css` | Layout, type, colour and breakpoints |
-| `assets/js/portrait.js` | Portrait that assembles from its own pixels (WebGL) |
-| `assets/js/viewer.js` | 3D object viewer: generated road and bridge objects, WebGL shaders, pulling a model apart, picking and measuring |
+| `assets/js/portrait.js` | Portrait that assembles from its own pixels, with an orbiting ring and a scan (WebGL) |
+| `assets/js/viewer.js` | 3D object viewer: generated road and bridge objects, WebGL shaders, a hologram scan, pulling a model apart, picking and measuring |
 | `assets/css/app.css` | The redrawn platform screens, used by the film |
 | `assets/js/rain.js` | Code rain behind the page |
 | `assets/js/icons.js` | Skill and contact icons: Simple Icons (CC0) and Lucide (ISC) |

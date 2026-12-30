@@ -13,18 +13,45 @@
   matchMedia('(min-width:821px)').addEventListener('change', () => setMenu(false));
 
   const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  $$('.band > h2, .intro-row, .film, .tour, .info > div, .bio, .skills > div, .reach li, .line li, .papers a, .hobby > div, .lifts li, .payoff').forEach(el => { el.classList.add('reveal'); seen.observe(el); });
+  $$('.band > h2, .intro-row, .film, .tour, .info > div, .bio, .skills li, .reach li, .line li, .papers a, .hobby > div, .lifts li, .payoff').forEach(el => { el.classList.add('reveal'); seen.observe(el); });
+
+  $$('.skills ul').forEach(u => $$('li', u).forEach((li, i) => li.style.setProperty('--n', i)));
 
   const links = new Map($$('#links a').map(a => [a.hash.slice(1), a]));
   const spy = new IntersectionObserver(es => es.forEach(e => { const a = links.get(e.target.id); if (a) e.isIntersecting ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }), { rootMargin: '-45% 0px -54% 0px' });
   $$('main > section[id]').forEach(s => spy.observe(s));
 
-  const line = $('#line');
+  const line = $('#line'), jobsAt = $$('li', line), tip = document.createElement('i'); tip.className = 'tip'; tip.setAttribute('aria-hidden', 'true'); if (!calm) line.append(tip);
   const onScroll = () => {
     nav.classList.toggle('scrolled', scrollY > innerHeight * .5);
-    if (!calm) { const r = line.getBoundingClientRect(); line.style.setProperty('--p', clamp((innerHeight * .72 - r.top) / r.height)); }
+    nav.style.setProperty('--read', clamp(scrollY / (document.documentElement.scrollHeight - innerHeight)).toFixed(4));
+    if (!calm) { const r = line.getBoundingClientRect(), y = innerHeight * .72 - r.top; line.style.setProperty('--p', clamp((y - 14) / (r.height - 54))); jobsAt.forEach(li => li.classList.toggle('dark', y < li.offsetTop + 14)); }
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  /* one light follows the pointer: panel edges and the code rain react to it */
+  const ptr = { x: -999, y: -999, on: false }, root = document.documentElement; let lit = false;
+  if (matchMedia('(hover:hover)').matches) {
+    addEventListener('pointermove', e => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; if (!lit) { lit = true; requestAnimationFrame(() => { lit = false; root.style.setProperty('--px', ptr.x + 'px'); root.style.setProperty('--py', ptr.y + 'px'); }); } }, { passive: true });
+    root.addEventListener('pointerleave', () => { ptr.on = false; ptr.x = ptr.y = -999; root.style.setProperty('--px', '-999px'); });
+  }
+
+  /* headings resolve out of code characters */
+  const decode = (el, wait = 0) => {
+    const full = el.textContent, GLYPHS = '<>/{}[]()=+*#$01', t0 = performance.now() + wait, span = 420 + full.length * 16, done = document.createElement('span'), mid = document.createElement('span'), rest = document.createElement('span');
+    el.setAttribute('aria-label', full); mid.className = 'code'; rest.className = 'wait'; el.replaceChildren(done, mid, rest);
+    const tick = now => {
+      const k = clamp((now - t0) / span), n = Math.floor(k * full.length), m = Math.min(full.length, n + (now < t0 ? 0 : 4));
+      if (k >= 1) { el.textContent = full; el.removeAttribute('aria-label'); return; }
+      done.textContent = full.slice(0, n); mid.textContent = [...full.slice(n, m)].map(c => c === ' ' ? c : GLYPHS[Math.random() * GLYPHS.length | 0]).join(''); rest.textContent = full.slice(m); requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  if (!calm) {
+    const heads = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { heads.unobserve(e.target); decode(e.target, 120); } }), { rootMargin: '0px 0px -10% 0px' });
+    $$('.band h2, .tour > h3, .info h3').forEach(h => heads.observe(h));
+    $$('h1 span').forEach((s, i) => decode(s, 250 + i * 220));
+  }
 
   /* run each animation only while it is on screen */
   const jobs = [];
@@ -42,9 +69,9 @@
     let next = 0;
     jobs.push({ on: true, draw: t => {
       const y = scrollY, H = innerHeight, end = document.documentElement.scrollHeight - H;
-      const k = Math.max(clamp(1 - y / (H * .9)), clamp((y - end + H * .7) / (H * .7)));
-      rainEl.style.setProperty('--rain', lerp(.2, .95, k).toFixed(3));
-      if (calm || t < next) return; next = t + 1 / 24; rain.draw(t);
+      const k = Math.max(clamp(1 - y / (H * .9)), clamp((y - end + H * .7) / (H * .7)) * .5);
+      if (calm) { rainEl.style.setProperty('--rain', lerp(.2, .95, k).toFixed(3)); return; }
+      if (t < next) return; next = t + 1 / 24; rainEl.style.setProperty('--rain', 1); rain.draw(t, lerp(.2, .95, k), ptr.on ? [ptr.x, ptr.y] : null);
     } });
   }
 
@@ -53,7 +80,7 @@
   const startFace = () => {
     const face = window.Portrait && Portrait($('#dust'), img, calm);
     if (!face) return;
-    let t0 = 0, form = 0;
+    let t0 = 0, form = 0, tx = 0, ty = 0, scan = 0;
     resizers.push(face.size);
     onScreen($('#top'), (t, dt) => {
       t0 = t0 || t;
@@ -61,7 +88,10 @@
       const goal = Math.min(clamp((t - t0) / 2.4), 1 - leave);
       form = t - t0 < 2.4 ? goal : lerp(form, goal, 1 - Math.exp(-dt * 10));
       if (Math.abs(form - goal) < .01) form = goal; /* settle on the sharp photo */
-      face.draw(form, t);
+      /* the ring leans towards the pointer; a scan runs every seven seconds */
+      tx = lerp(tx, ptr.on ? (ptr.x / innerWidth - .5) * .22 : 0, 1 - Math.exp(-dt * 3)); ty = lerp(ty, ptr.on ? (ptr.y / innerHeight - .5) * .26 : 0, 1 - Math.exp(-dt * 3));
+      scan = form === 1 ? (scan + dt) % 7 : 5.2;
+      face.draw(form, t, { scan: scan < 1.7 ? scan / 1.7 * 1.3 - .15 : -1, tilt: [tx, ty] });
     });
   };
   img.complete && img.naturalWidth ? startFace() : img.addEventListener('load', startFace, { once: true });
@@ -101,7 +131,7 @@
     /* camera for each step: turn, tilt, size, look-at height, pulled apart */
     const CAMS = [[-.62, .2, 1, 6.6, 0], [-.7, .16, .8, 10.6, 1], [-.58, .2, .92, 8.6, .5], [-.5, .24, 1.04, 6.8, 0], [-.62, .26, 1.04, 7, 0]];
     const hot = ONE.map(() => 0), now = { zoom: 1, y: 8, apart: 1, ghost: 0, wipe: 0 };
-    let step = 0, az = -1.25, el = .3, vaz = 0, swing = 0, phase = 0, idle = 9, drag = null, fly = 1, met = false;
+    let step = 0, az = -1.25, el = .3, vaz = 0, swing = 0, phase = 0, idle = 9, drag = null, fly = 1, met = false, scan = -19;
     let size = 1, apart = 0, part = -1, over = -1, ends = [], span = '', split = .5;
     resizers.push(v3.resize);
 
@@ -121,7 +151,7 @@
     ];
     const go = n => {
       step = n; items.forEach((li, i) => { li.classList.toggle('on', i === n); heads[i].setAttribute('aria-expanded', i === n); });
-      ends = []; span = ''; over = -1; size = 1.2; split = .5; apart = CAMS[n][4]; az += swing; swing = vaz = 0; fly = 1; idle = 0; az = CAMS[n][0] + Math.atan2(Math.sin(az - CAMS[n][0]), Math.cos(az - CAMS[n][0]));
+      ends = []; span = ''; over = -1; size = 1.2; split = .5; apart = CAMS[n][4]; scan = n || calm ? 1e4 : -19; az += swing; swing = vaz = 0; fly = 1; idle = 0; az = CAMS[n][0] + Math.atan2(Math.sin(az - CAMS[n][0]), Math.cos(az - CAMS[n][0]));
       TOOLS[n](); say();
     };
     heads.forEach((b, i) => b.addEventListener('click', () => {
@@ -154,8 +184,8 @@
 
     const place = (e, x, y) => { e.style.transform = `translate(${x}px,${y}px)`; };
     onScreen(stage, (t, dt) => {
-      if (!met) { const r = stage.getBoundingClientRect(); if (!calm && r.top > innerHeight * .72) return void (now.apart === 1 && t % 1 < .05 && v3.draw('bridge', { alpha: 0 })); met = true; }
-      idle += dt;
+      if (!met) { const r = stage.getBoundingClientRect(); met = calm || r.top < innerHeight * .6; }
+      idle += dt; if (scan < 1e4 && met) { scan += dt * 13; if (scan > 24) scan = 1e4; }
       const c = CAMS[step], [W, H] = v3.size, soft = r => calm ? 1 : 1 - Math.exp(-dt * r), to = (a, b, r = 5) => { const x = lerp(a, b, soft(r)); return Math.abs(x - b) < .0015 ? b : x; };
       if (!drag) {
         if (fly) { az = to(az, c[0], 3.4); el = to(el, c[1], 3.4); if (az === c[0] && el === c[1]) fly = 0; }
@@ -165,7 +195,7 @@
       now.zoom = to(now.zoom, c[2] * (step === 0 ? size / 1.2 : 1)); now.apart = to(now.apart, apart, 4); now.y = to(now.y, lerp(6.6, c[3], step === 1 ? apart : 1)); now.ghost = to(now.ghost, step === 2 ? .72 : 0);
       if (step === 1) now.zoom = to(now.zoom, lerp(1, c[2], apart));
       ONE.forEach((_, i) => { hot[i] = to(hot[i], step === 2 ? (i === part ? 1 : i === over ? .4 : 0) : 0, 9); });
-      const wide = W / H, o = { az: az + swing, el, zoom: now.zoom * (wide < 1.1 ? 1.1 : 1.22), at: [0, now.y, 0], shift: [0, .07], apart: now.apart, move: MOVE, tint: [.2, .42, 1] };
+      const wide = W / H, o = { az: az + swing, el, zoom: now.zoom * (wide < 1.1 ? 1.1 : 1.22), at: [0, now.y, 0], shift: [0, .07], apart: now.apart, move: MOVE, tint: [.2, .42, 1], scan };
       if (step === 4) {
         v3.draw('bridge', { ...o, show: V1, clip: [0, split] });
         v3.draw('bridge', { ...o, hot: ADDED, tint: [.16, .8, .36], clip: [split, 1] });
@@ -180,7 +210,7 @@
         if (ends[1]) { dist.textContent = Math.hypot(...ends[0].map((v, i) => v - ends[1][i])).toFixed(2) + ' m'; place(dist, clamp((a[0] + b[0]) / 2 - dist.offsetWidth / 2, 8, W - dist.offsetWidth - 8), clamp((a[1] + b[1]) / 2 - 46, 8, H - 40)); }
       }
     });
-    go(0); size = 1.2; now.apart = calm ? 0 : 1;
+    go(0); now.apart = 0;
   }
 
   requestAnimationFrame(loop);
