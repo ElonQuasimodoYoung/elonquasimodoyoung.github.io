@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Donghao (Elon) Yang</title>
 <meta name="description" content="Portfolio of Donghao (Elon) Yang, a full stack engineer in Melbourne working on BIM platforms, digital twins and AI-driven software.">
-<meta name="theme-color" content="#2b2411">
+<meta name="theme-color" content="#0a0d16">
 <link rel="canonical" href="https://elonquasimodoyoung.github.io/">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="Donghao (Elon) Yang, full stack engineer">
@@ -13,15 +13,18 @@
 <meta property="og:url" content="https://elonquasimodoyoung.github.io/">
 <meta property="og:image" content="https://elonquasimodoyoung.github.io/assets/img/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="assets/img/favicon.svg?v=5" type="image/svg+xml">
-<link rel="preload" href="assets/img/portrait.webp" as="image">
-<link rel="stylesheet" href="assets/css/style.css?v=5">
+<link rel="icon" href="assets/img/favicon.svg?v=6" type="image/svg+xml">
+<link rel="preload" href="assets/img/portrait.webp?v=6" as="image">
+<link rel="stylesheet" href="assets/css/style.css?v=6">
 <script>document.documentElement.classList.add('js')</script>
-<script src="assets/js/portrait.js?v=5" defer></script>
-<script src="assets/js/bridge.js?v=5" defer></script>
-<script src="assets/js/main.js?v=5" defer></script>
+<script src="assets/js/icons.js?v=6" defer></script>
+<script src="assets/js/rain.js?v=6" defer></script>
+<script src="assets/js/portrait.js?v=6" defer></script>
+<script src="assets/js/bridge.js?v=6" defer></script>
+<script src="assets/js/main.js?v=6" defer></script>
 </head>
 <body>
+<canvas id="rain" aria-hidden="true"></canvas>
 <a class="skip" href="#project">Skip to the project</a>
 
 <header class="nav" id="nav">
@@ -44,7 +47,7 @@
     <p class="intro">I’m a full stack engineer in Melbourne. I work on BIM platforms, digital twins and AI-driven software, currently at Darkspede.</p>
     <p class="actions"><a class="btn" href="#project">See my project</a><a class="btn ghost" href="https://www.linkedin.com/in/elonyoung/" target="_blank" rel="noopener">LinkedIn</a><a class="btn ghost" href="https://github.com/ElonQuasimodoYoung" target="_blank" rel="noopener">GitHub</a></p>
   </div>
-  <div class="face" id="face"><img id="portrait" src="assets/img/portrait.webp" width="800" height="800" alt="Portrait of Donghao Yang in a navy suit, blue shirt and glasses"></div>
+  <div class="face" id="face"><img id="portrait" src="assets/img/portrait.webp?v=6" width="720" height="720" alt="Portrait of Donghao Yang in a navy suit, blue shirt and glasses"></div>
   <canvas id="dust" aria-hidden="true"></canvas>
 </section>
 
@@ -58,9 +61,9 @@
   </div>
 
   <figure class="film">
-    <video id="film" controls muted loop playsinline preload="metadata" poster="assets/video/bim-library-poster.jpg" width="1920" height="1080" aria-label="35 second silent film that walks through the platform: IFC processing, the object library, 3D review and sign-off, version control and issue reports">
-      <source src="assets/video/bim-library-phone.mp4" type="video/mp4" media="(max-width:820px)">
-      <source src="assets/video/bim-library.mp4" type="video/mp4">
+    <video id="film" controls muted loop playsinline preload="metadata" poster="assets/video/bim-library-poster.jpg?v=6" width="1920" height="1080" aria-label="39 second silent film that walks through the platform: IFC processing, the object library, 3D review and sign-off, version control, issue reports and the tools behind it">
+      <source src="assets/video/bim-library-phone.mp4?v=6" type="video/mp4" media="(max-width:820px)">
+      <source src="assets/video/bim-library.mp4?v=6" type="video/mp4">
     </video>
   </figure>
 
@@ -83,7 +86,7 @@
       </div>
       <div class="help">
         <p id="help" aria-live="polite">Drag the model to rotate it.</p>
-        <div class="views" id="versions" role="group" aria-label="Version" hidden><button aria-pressed="false" data-v="0">Version 1</button><button aria-pressed="false" data-v="1">Version 2</button><button aria-pressed="true" data-v="2">Version 3</button></div>
+        <div class="views" id="versions" role="group" aria-label="Version" hidden><button aria-pressed="false" data-v="0">Concept</button><button aria-pressed="false" data-v="1">Preliminary</button><button aria-pressed="true" data-v="2">Approved</button></div>
         <button class="light" id="resolve" hidden>Resolve issue</button>
       </div>
     </div>
@@ -104,13 +107,13 @@
       <h3>How it’s built</h3>
       <ul class="list">
         <li>Domain-oriented API layer that separates frontend and backend</li>
-        <li>Shared design tokens and reusable UI components</li>
+        <li>TfNSW design system, with shared design tokens and reusable components</li>
         <li>Route-level code splitting and targeted render optimisations</li>
       </ul>
-      <ul class="tools" aria-label="Tools used"><li>React 18</li><li>TypeScript</li><li>Vite</li><li>.NET</li><li>Tailwind CSS</li><li>Zustand</li><li>AG Grid</li><li>React Router</li><li>Google Model Viewer</li></ul>
+      <ul class="tools" aria-label="Tools used"><li data-i="react">React 18</li><li data-i="typescript">TypeScript</li><li data-i="vite">Vite</li><li data-i="dotnet">.NET</li><li data-i="tailwindcss">Tailwind CSS</li><li data-i="paw-print">Zustand</li><li data-i="table-2">AG Grid</li><li data-i="reactrouter">React Router</li><li data-i="rotate-3d">Google Model Viewer</li></ul>
     </div>
   </div>
-  <p class="note">The film and the model are simplified illustrations I made in code. They show no client data or real screens. <a class="more" href="https://industry.transport.nsw.gov.au/tfnsw/tiip/sip" target="_blank" rel="noopener">About the TfNSW program</a></p>
+  <p class="note">The film and the model are simplified illustrations I made in code, with no client data or real screens. The object codes are real <a class="more" href="https://uniclass.thenbs.com/taxon/ss_20_50" target="_blank" rel="noopener">Uniclass</a> codes, and the design stages follow the public <a class="more" href="https://www.transport.nsw.gov.au/digital-engineering/digital-engineering-framework-0" target="_blank" rel="noopener">TfNSW Digital Engineering Framework</a>. Related program: <a class="more" href="https://industry.transport.nsw.gov.au/tfnsw/tiip/sip" target="_blank" rel="noopener">Sustainable Infrastructure Program</a>.</p>
 </section>
 
 <section class="band about" id="about">
@@ -119,13 +122,13 @@
     <p class="big">I studied computer science and machine learning, then software engineering. Now I build systems that connect physical assets with their digital counterparts.</p>
     <p>I care about cloud-native development, architecture that scales and useful AI. I also use AI-assisted development tools in my own work, to move faster and still deliver reliable software.</p>
   </div>
-  <dl class="skills">
-    <div><dt>Frontend</dt><dd>React, TypeScript, Vite, Tailwind CSS, Zustand, AG Grid</dd></div>
-    <div><dt>Backend and cloud</dt><dd>Node.js, .NET, MongoDB, AWS</dd></div>
-    <div><dt>AI and automation</dt><dd>Deep learning, computer vision, YOLO, n8n</dd></div>
-    <div><dt>3D and BIM</dt><dd>IFC, GLB, Google Model Viewer, digital twins</dd></div>
-    <div><dt>Languages</dt><dd>Mandarin (native), English (professional)</dd></div>
-  </dl>
+  <div class="skills">
+    <div><h3>Frontend</h3><ul><li data-i="react">React</li><li data-i="typescript">TypeScript</li><li data-i="vite">Vite</li><li data-i="tailwindcss">Tailwind CSS</li><li data-i="reactrouter">React Router</li><li data-i="paw-print">Zustand</li><li data-i="table-2">AG Grid</li></ul></div>
+    <div><h3>Backend and cloud</h3><ul><li data-i="nodedotjs">Node.js</li><li data-i="dotnet">.NET</li><li data-i="mongodb">MongoDB</li><li data-i="cloud">AWS</li></ul></div>
+    <div><h3>AI and automation</h3><ul><li data-i="brain-circuit">Deep learning</li><li data-i="scan-eye">Computer vision</li><li data-i="yolo">YOLO</li><li data-i="n8n">n8n</li></ul></div>
+    <div><h3>3D and BIM</h3><ul><li data-i="building-2">IFC</li><li data-i="gltf">GLB</li><li data-i="rotate-3d">Google Model Viewer</li><li data-i="boxes">Digital twins</li></ul></div>
+    <div><h3>Languages</h3><ul><li data-i="languages">Mandarin (native)</li><li data-i="languages">English (professional)</li></ul></div>
+  </div>
 </section>
 
 <section class="band" id="resume">
@@ -159,8 +162,12 @@
 
 <section class="band contact" id="contact">
   <h2>Get in touch</h2>
-  <p>The best way to reach me is a message on LinkedIn.</p>
-  <p class="actions"><a class="btn dark" href="https://www.linkedin.com/in/elonyoung/" target="_blank" rel="noopener">Message me on LinkedIn</a><a class="btn line-btn" href="https://github.com/ElonQuasimodoYoung" target="_blank" rel="noopener">See my GitHub</a></p>
+  <ul class="reach">
+    <li><a data-i="mail" href="mailto:elonyang15972373908@gmail.com"><span>Email</span>elonyang15972373908<wbr>@gmail.com</a></li>
+    <li><a data-i="phone" href="tel:+61466277973"><span>Phone</span>+61 466 277 973</a></li>
+    <li><a data-i="linkedin" href="https://www.linkedin.com/in/elonyoung/" target="_blank" rel="noopener"><span>LinkedIn</span>linkedin.com/in/elonyoung</a></li>
+    <li><a data-i="github" href="https://github.com/ElonQuasimodoYoung" target="_blank" rel="noopener"><span>GitHub</span>ElonQuasimodoYoung</a></li>
+  </ul>
   <footer>© <span id="year">2026</span> Donghao (Elon) Yang, Melbourne</footer>
 </section>
 </main>

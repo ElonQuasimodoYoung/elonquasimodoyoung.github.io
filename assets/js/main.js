@@ -13,7 +13,7 @@
   matchMedia('(min-width:821px)').addEventListener('change', () => setMenu(false));
 
   const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  $$('.band > h2, .intro-row, .film, .lab, .info > div, .bio, .skills div, .line li, .papers a').forEach(el => { el.classList.add('reveal'); seen.observe(el); });
+  $$('.band > h2, .intro-row, .film, .lab, .info > div, .bio, .skills > div, .reach li, .line li, .papers a').forEach(el => { el.classList.add('reveal'); seen.observe(el); });
 
   const links = new Map($$('#links a').map(a => [a.hash.slice(1), a]));
   const spy = new IntersectionObserver(es => es.forEach(e => { const a = links.get(e.target.id); if (a) e.isIntersecting ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }), { rootMargin: '-45% 0px -54% 0px' });
@@ -33,6 +33,20 @@
   const loop = ms => { const dt = Math.min(.05, (ms - last) / 1000); last = ms; if (!document.hidden) for (const j of jobs) if (j.on) j.draw(ms / 1000, dt); requestAnimationFrame(loop); };
   const resizers = [];
   addEventListener('resize', () => resizers.forEach(f => f()));
+
+  /* ---------- code rain: strong at the top and bottom of the page, quiet behind the text ---------- */
+  const rainEl = $('#rain'), rain = window.Rain && Rain(rainEl);
+  if (rain) {
+    const paint = () => { rain.size(); rain.draw(calm ? 6 : performance.now() / 1000); };
+    let w = innerWidth; paint(); resizers.push(() => { if (innerWidth !== w || matchMedia('(hover:hover)').matches) { w = innerWidth; paint(); } });
+    let next = 0;
+    jobs.push({ on: true, draw: t => {
+      const y = scrollY, H = innerHeight, end = document.documentElement.scrollHeight - H;
+      const k = Math.max(clamp(1 - y / (H * .9)), clamp((y - end + H * .7) / (H * .7)));
+      rainEl.style.setProperty('--rain', lerp(.2, .95, k).toFixed(3));
+      if (calm || t < next) return; next = t + 1 / 24; rain.draw(t);
+    } });
+  }
 
   /* ---------- portrait ---------- */
   const img = $('#portrait');
@@ -75,15 +89,15 @@
     const dist = tag('', 'tag hot'), flag = tag('', 'tag hot');
     const text = {
       whole: 'Drag the model to rotate it.', parts: 'The structure comes apart into the objects a library would hold.',
-      measure: 'Click two points on the bridge to measure between them.', versions: 'Switch versions to see how the model changed.',
+      measure: 'Click two points on the bridge to measure between them.', versions: 'Follow the model through three design stages: LOD 100, 200 and 300.',
       issue: 'Click any part to report an issue on it.'
     };
     if (matchMedia('(hover:none)').matches) for (const k in text) text[k] = text[k].replace('Click', 'Tap');
-    const stages = [.21, .8, 1];
+    const lods = [.16, .45, 1], wires = [0, .22, .5];
     let view = 'whole', az = .5, el = .14, vaz = 0, drag = null, idle = 0, born = 0, version = 2, night = false;
     let ends = [{ at: [-54.5, 27, 10.4], part: P.pylon }, { at: [54.5, 27, 10.4], part: P.pylon }];
     let issue = { at: [0, 24, 6], part: P.hanger };
-    const s = { explode: 0, hot: 0, hotPart: P.hanger, w: 160, build: 1, night: 0 };
+    const s = { explode: 0, hot: 0, hotPart: P.hanger, w: 160, detail: 1, wire: .5, night: 0 };
 
     const say = () => {
       help.textContent = view === 'issue' && !issue ? (text.issue.startsWith('Tap') ? 'Resolved. Tap' : 'Resolved. Click') + ' another part to report a new issue.' : view === 'measure' && ends.length === 1 ? (text.issue.startsWith('Tap') ? 'Now tap the second point.' : 'Now click the second point.') : text[view];
@@ -134,11 +148,10 @@
       if (!drag) { az += vaz * dt; vaz *= Math.exp(-dt * 3); if (!calm && idle > 1.5 && view !== 'measure' && view !== 'issue') az += dt * .07; }
       const k = calm ? 1 : 1 - Math.exp(-dt * 5), [W, H] = model.size, tall = W / H < 1.3;
       if (view === 'issue' && issue && issue.part !== s.hotPart) { s.hotPart = issue.part; s.hot = 0; }
-      const goal = { explode: view === 'parts' ? 1 : 0, hot: view === 'issue' && issue ? 1 : 0, night: night ? 1 : 0, build: view === 'versions' ? stages[version] : 1, w: (view === 'parts' ? 215 : 160) * (tall ? .8 : 1) };
+      const goal = { explode: view === 'parts' ? 1 : 0, hot: view === 'issue' && issue ? 1 : 0, night: night ? 1 : 0, detail: view === 'versions' ? lods[version] : 1, wire: view === 'versions' ? wires[version] : .5, w: (view === 'parts' ? 215 : 160) * (tall ? .8 : 1) };
       for (const n in goal) s[n] = lerp(s[n], goal[n], k);
-      if (Math.abs(s.build - goal.build) < .004) s.build = goal.build;
       const at = [0, 13 + 5 * s.explode, 0], d = Math.max(s.w / (2 * Math.tan(.31) * (W / H)), 90), shift = [0, tall ? .04 : 0];
-      model.draw({ ...s, eye: [at[0] + d * Math.sin(az) * Math.cos(el), at[1] + d * Math.sin(el), at[2] + d * Math.cos(az) * Math.cos(el)], at, shift, fov: .62, wire: .5, ptr: [9, 9],
+      model.draw({ ...s, eye: [at[0] + d * Math.sin(az) * Math.cos(el), at[1] + d * Math.sin(el), at[2] + d * Math.cos(az) * Math.cos(el)], at, shift, fov: .62, build: 1, ptr: [9, 9],
         form: calm ? 1 : clamp((t - born) / 2.2), time: calm ? 9 : t, scan: calm || view !== 'whole' ? 999 : ((t - born) * 30 % 380) - 110 });
 
       for (const g of parts) put(g.el, model.project(g.at, g.part), view === 'parts' && s.explode > .8);

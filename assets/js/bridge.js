@@ -85,7 +85,7 @@ window.Bridge = (() => {
   precision highp float;
   attribute vec3 aPos; attribute vec3 aMeta;
   uniform mat4 uVP; uniform vec3 uOff[8]; uniform vec3 uEye;
-  uniform float uFar,uTime,uForm,uBuild,uScan,uPx,uHot,uHotAmt,uMirror,uAlpha,uOnly,uSweep,uNight; uniform mediump float uLine;
+  uniform float uFar,uTime,uForm,uBuild,uScan,uPx,uHot,uHotAmt,uMirror,uAlpha,uOnly,uSweep,uNight,uDetail; uniform mediump float uLine;
   uniform vec2 uPtr; uniform float uAspect;
   varying vec4 vCol;
   float h(float n){return fract(sin(n)*43758.5453);}
@@ -128,6 +128,7 @@ window.Bridge = (() => {
       else a*=1.-uHotAmt*.45;
       float w=smoothstep(7.,0.,abs(aPos.x-uScan)); col+=w*vec3(.2,.35,.6); a+=w*.4;
     }
+    if(st&&uLine<.5) a*=step(r,uDetail);
     if(uOnly>-.5) a*=step(abs(float(part)-uOnly),.5);
     /* night light: cool points instead of evening bronze */
     col=mix(col,vec3(.62,.74,1.)*(.45+.6*dot(col,vec3(.3,.6,.1))),uNight*(st&&abs(float(part)-uHot)<.5?1.-uHotAmt:1.));
@@ -192,7 +193,7 @@ window.Bridge = (() => {
       };
       sky = program(SKY_VS, SKY_FS, 'aQ'); SU = { hz: gl.getUniformLocation(sky, 'uHz'), glow: gl.getUniformLocation(sky, 'uGlow'), night: gl.getUniformLocation(sky, 'uNight') };
       pr = program(VS, FS, 'aPos', 'aMeta');
-      U = {}; for (const n of ['uVP', 'uOff', 'uEye', 'uFar', 'uTime', 'uForm', 'uBuild', 'uScan', 'uPx', 'uHot', 'uHotAmt', 'uMirror', 'uLine', 'uAlpha', 'uPtr', 'uAspect', 'uOnly', 'uSweep', 'uNight']) U[n] = gl.getUniformLocation(pr, n);
+      U = {}; for (const n of ['uVP', 'uOff', 'uEye', 'uFar', 'uTime', 'uForm', 'uBuild', 'uScan', 'uPx', 'uHot', 'uHotAmt', 'uMirror', 'uLine', 'uAlpha', 'uPtr', 'uAspect', 'uOnly', 'uSweep', 'uNight', 'uDetail']) U[n] = gl.getUniformLocation(pr, n);
       const buf = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); return b; };
       bufQ = buf(new Float32Array([-1, -1, 3, -1, -1, 3])); bufP = buf(geo.pts); bufL = buf(geo.lines);
       gl.enableVertexAttribArray(0);
@@ -217,7 +218,7 @@ window.Bridge = (() => {
       const e = s.explode;
       off = [[0, 0, 0], [20 * e, 0, 0], [6 * e, -5 * e, 0], [0, 15 * e, 0], [0, 6 * e, 0], [0, -1 * e, 0], [26 * e, 0, 0], [0, 0, 0]];
       gl.viewport(0, 0, canvas.width, canvas.height); const only = s.only ?? -1, night = s.night || 0;
-      gl.clearColor(.141, .122, .071, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.clearColor(.075, .094, .161, 1); gl.clear(gl.COLOR_BUFFER_BIT);
       const fx = s.at[0] - s.eye[0], fz = s.at[2] - s.eye[2], fl = Math.hypot(fx, fz) || 1;
       const hz = 1 - project([s.eye[0] + fx / fl * 800, s.eye[1] - 8, s.eye[2] + fz / fl * 800])[1] / H * 2;
       gl.useProgram(sky); gl.disableVertexAttribArray(1); gl.bindBuffer(gl.ARRAY_BUFFER, bufQ); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -226,7 +227,7 @@ window.Bridge = (() => {
       gl.uniformMatrix4fv(U.uVP, false, vp); gl.uniform3fv(U.uOff, off.flat()); gl.uniform3fv(U.uEye, s.eye); gl.uniform1f(U.uFar, Math.max(90, Math.hypot(s.eye[0] - s.at[0], s.eye[1] - s.at[1], s.eye[2] - s.at[2])));
       gl.uniform1f(U.uTime, s.time); gl.uniform1f(U.uForm, s.form); gl.uniform1f(U.uBuild, s.build); gl.uniform1f(U.uScan, s.scan);
       gl.uniform1f(U.uPx, dpr * (opt.px || 1) * Math.max(.75, Math.min(1.15, H / 700)));
-      gl.uniform1f(U.uOnly, only); gl.uniform1f(U.uSweep, s.sweep ?? 999); gl.uniform1f(U.uNight, night); gl.uniform1f(U.uHot, s.hotPart); gl.uniform1f(U.uHotAmt, s.hot);
+      gl.uniform1f(U.uOnly, only); gl.uniform1f(U.uSweep, s.sweep ?? 999); gl.uniform1f(U.uNight, night); gl.uniform1f(U.uDetail, s.detail ?? 1); gl.uniform1f(U.uHot, s.hotPart); gl.uniform1f(U.uHotAmt, s.hot);
       gl.uniform2fv(U.uPtr, s.ptr); gl.uniform1f(U.uAspect, W / H);
       use(bufP); gl.uniform1f(U.uLine, 0); gl.uniform1f(U.uAlpha, 1);
       gl.uniform1f(U.uMirror, 1); if (only < 0) gl.drawArrays(gl.POINTS, 0, geo.structure);

@@ -3,7 +3,7 @@ window.Portrait = (canvas, img, calm) => {
   if (calm) return null;
   const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
   if (!gl) return null;
-  const N = innerWidth < 820 ? 130 : 200;
+  const N = 120;
   let data;
   try {
     const c = document.createElement('canvas'); c.width = c.height = N;
@@ -12,7 +12,7 @@ window.Portrait = (canvas, img, calm) => {
 
   const v = [];
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const k = (j * N + i) * 4, a = data[k + 3] / 255 * Math.min(1, (1 - (j + .5) / N) / .16);
+    const k = (j * N + i) * 4, a = data[k + 3] / 255;
     if (a > .03) v.push((i + .5) / N, (j + .5) / N, data[k] / 255, data[k + 1] / 255, data[k + 2] / 255, a, Math.random(), Math.random());
   }
   const VS = `
@@ -22,11 +22,11 @@ window.Portrait = (canvas, img, calm) => {
     float t=clamp(uForm*1.8-(1.-aP.y)*.35-aR.x*.45,0.,1.); t=t*t*(3.-2.*t); float o=1.-t;
     vec2 p=uBox.xy+aP*uBox.zw;
     float an=aR.x*6.283+aP.y*5.+uTime*.25;
-    p+=o*uBox.z*vec2(cos(an)*.34*aR.y-.22*o,sin(an)*.26*aR.y-.30*o);
+    p+=o*uBox.z*vec2(cos(an)*.8*aR.y-.1*o,sin(an)*.5*aR.y-1.1*o*(.3+aR.x));
     gl_Position=vec4(p/uSize*2.-1.,0.,1.); gl_Position.y*=-1.;
     gl_PointSize=mix(max(1.5,uCell*.42),uCell,t);
     float lum=dot(aC.rgb,vec3(.3,.6,.1));
-    vC=vec4(mix(mix(vec3(.80,.66,.38),vec3(.49,.67,1.),step(.72,aR.y)),aC.rgb,t),aC.a*mix(.25+lum,1.,t)*smoothstep(0.,.12,uForm));
+    vC=vec4(mix(mix(vec3(.49,.67,1.),vec3(.92,.95,1.),step(.72,aR.y)),aC.rgb,t),aC.a*mix(.25+lum,1.,t)*smoothstep(0.,.12,uForm));
   }`;
   const FS = `precision mediump float; varying vec4 vC; void main(){gl_FragColor=vec4(vC.rgb*vC.a,vC.a);}`;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
