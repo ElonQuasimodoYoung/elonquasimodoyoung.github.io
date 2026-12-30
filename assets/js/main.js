@@ -86,7 +86,7 @@
     const s = { explode: 0, hot: 0, hotPart: P.hanger, w: 160, build: 1, night: 0 };
 
     const say = () => {
-      help.textContent = view === 'issue' && !issue ? (text.issue.startsWith('Tap') ? 'Resolved. Tap' : 'Resolved. Click') + ' another part to report a new issue.' : view === 'measure' && ends.length === 1 ? 'Now click the second point.' : text[view];
+      help.textContent = view === 'issue' && !issue ? (text.issue.startsWith('Tap') ? 'Resolved. Tap' : 'Resolved. Click') + ' another part to report a new issue.' : view === 'measure' && ends.length === 1 ? (text.issue.startsWith('Tap') ? 'Now tap the second point.' : 'Now click the second point.') : text[view];
       $('#versions').hidden = view !== 'versions'; $('#resolve').hidden = view !== 'issue' || !issue;
       lab.classList.toggle('aim', view === 'measure' || view === 'issue');
     };
