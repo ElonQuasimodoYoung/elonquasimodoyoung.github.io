@@ -75,97 +75,89 @@
     else if (!film.paused) { auto = true; film.pause(); setTimeout(() => { auto = false; }, 100); }
   }, { threshold: .4 }).observe(film);
 
-  /* ---------- interactive model ---------- */
-  const lab = $('#lab'), P = window.Bridge ? Bridge.PART : {};
-  let model = null;
-  try { model = window.Bridge && Bridge.create($('canvas', lab)); } catch (e) { console.warn('3D view unavailable:', e.message); }
-  if (!model) { $('.try').hidden = true; }
+  /* ---------- sign-off demo ---------- */
+  const lab = $('#lab'), view = $('#view'); let v3 = null, two = null;
+  try { v3 = window.Viewer && Viewer.create($('canvas', view)); } catch (e) { console.warn('3D view unavailable:', e.message); }
+  if (!v3) { $('.try').hidden = true; }
   else {
-    resizers.push(model.resize);
-    const cv = $('canvas', lab), over = $('.over', lab), svg = $('svg', over), line = $('line', svg), dots = $$('circle', svg), help = $('#help');
-    const tag = (text, cls = 'tag') => { const d = document.createElement('div'); d.className = cls; d.textContent = text; over.append(d); return d; };
-    const names = { [P.pylon]: 'pylons', [P.pier]: 'piers', [P.arch]: 'arch', [P.hanger]: 'hangers', [P.deck]: 'deck' };
-    const parts = [['Arch', [0, 38, 6], P.arch], ['Hangers', [17.8, 18, 6], P.hanger], ['Deck', [-24, 9, 7.4], P.deck], ['Pylons', [55, 27, 10], P.pylon]].map(([t, at, part]) => ({ el: tag(t), at, part }));
-    const dist = tag('', 'tag hot'), flag = tag('', 'tag hot');
-    const text = {
-      whole: 'Drag the model to rotate it.', parts: 'The structure comes apart into the objects a library would hold.',
-      measure: 'Click two points on the bridge to measure between them.', versions: 'Follow the model through three design stages: LOD 100, 200 and 300.',
-      issue: 'Click any part to report an issue on it.'
-    };
-    if (matchMedia('(hover:none)').matches) for (const k in text) text[k] = text[k].replace('Click', 'Tap');
-    const lods = [.16, .45, 1], wires = [0, .22, .5];
-    let view = 'whole', az = .5, el = .14, vaz = 0, drag = null, idle = 0, born = 0, version = 2, night = false;
-    let ends = [{ at: [-54.5, 27, 10.4], part: P.pylon }, { at: [54.5, 27, 10.4], part: P.pylon }];
-    let issue = { at: [0, 24, 6], part: P.hanger };
-    const s = { explode: 0, hot: 0, hotPart: P.hanger, w: 160, detail: 1, wire: .5, night: 0 };
+    const cv = v3.canvas, svg = $('.over svg'), rule = $('line', svg), dots = $$('circle', svg), dist = $('#dist'), help = $('#help');
+    const press = (list, on) => list.forEach(b => b.setAttribute('aria-pressed', b === on));
+    const touch = matchMedia('(hover:none)').matches, SHOWN = [[1, 1, 1, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 0, 0, 0], [1, 1, 1, 1, 1, 1, 0, 0]];
+    const els = $$('#els button'), checks = $$('[data-check]', lab), vers = $$('[data-ver]', lab), tabs = $$('[role=tab]', lab), names = els.map(b => b.textContent);
+    let az = .42, el = .12, vaz = 0, drag = null, idle = 9, swing = 0, version = 2, part = -1, night = false, measure = false, signed = false, comparing = false;
+    let ends = [];
+    const s = { night: 0, ghost: 0, hot: Array(8).fill(0), show: [...SHOWN[2]] };
+    resizers.push(v3.resize);
 
     const say = () => {
-      help.textContent = view === 'issue' && !issue ? (text.issue.startsWith('Tap') ? 'Resolved. Tap' : 'Resolved. Click') + ' another part to report a new issue.' : view === 'measure' && ends.length === 1 ? (text.issue.startsWith('Tap') ? 'Now tap the second point.' : 'Now click the second point.') : text[view];
-      $('#versions').hidden = view !== 'versions'; $('#resolve').hidden = view !== 'issue' || !issue;
-      lab.classList.toggle('aim', view === 'measure' || view === 'issue');
+      help.textContent = !measure ? 'Drag to rotate' : ends.length === 1 ? (touch ? 'Tap the second point' : 'Click the second point') : ends.length ? (touch ? 'Tap to measure again' : 'Click to measure again') : (touch ? 'Tap two points on the object' : 'Click two points on the object');
+      view.classList.toggle('aim', measure);
     };
-    const press = (list, on) => list.forEach(b => b.setAttribute('aria-pressed', b === on));
-    const tabs = $$('[data-view]', lab), vers = $$('[data-v]', lab);
-    tabs.forEach(b => b.addEventListener('click', () => {
-      view = b.dataset.view; press(tabs, b);
-      if (view === 'versions') { version = 0; press(vers, vers[0]); }
-      if (view === 'issue' && !issue) issue = { at: [0, 24, 6], part: P.hanger };
-      if (view === 'measure' && ends.length < 2) ends = [];
-      say();
-    }));
-    vers.forEach(b => b.addEventListener('click', () => { version = +b.dataset.v; press(vers, b); }));
-    $('#light').addEventListener('click', e => { night = !night; e.currentTarget.setAttribute('aria-pressed', night); });
-    $('#resolve').addEventListener('click', () => { issue = null; say(); $('[data-view=issue]', lab).focus({ preventScroll: true }); });
+    const status = () => {
+      const done = checks.filter(b => b.disabled).length;
+      $('#signoff').disabled = signed || done < 3 || version !== 2;
+      $('#state').textContent = signed ? 'Signed off' : done === 3 ? 'Ready to sign off' : 'Wait for sign off'; $('#state').className = 'chip ' + (signed ? 'ok' : 'blue');
+      $('#ver').textContent = version === 0 ? 'Initial version' : `V${version}` + (version === 2 && !signed ? ' · Draft' : ''); $('#ver').className = 'chip ' + (version === 2 && !signed ? 'warn' : version ? 'ok' : '');
+      $('#card').classList.toggle('done', signed); $('#cardhead').textContent = signed ? 'Signed off' : done === 3 ? 'All checks approved' : 'Awaiting sign-off'; $('#again').hidden = !done;
+    };
+    const setVersion = n => {
+      version = n; press(vers, vers[n]); ends = []; if (part >= 0 && !SHOWN[n][part]) setPart(-1);
+      els.forEach((b, i) => { b.disabled = !SHOWN[n][i]; }); $('.els h5 i').textContent = SHOWN[n].filter(Boolean).length; setPart(part); say(); status();
+    };
+    const setPart = p => { part = p; press(els, els[p]); $('#f-el').textContent = p < 0 ? `All ${SHOWN[version].filter(Boolean).length} elements` : names[p]; };
 
-    const click = e => {
-      if (view !== 'measure' && view !== 'issue') return;
-      const r = cv.getBoundingClientRect(), hit = model.pick(e.clientX - r.left, e.clientY - r.top, e.pointerType === 'mouse' ? 36 : 54);
-      if (!hit) return;
-      if (view === 'issue') issue = hit; else ends = ends.length === 1 ? [ends[0], hit] : [hit];
-      say();
-    };
-    cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, far: 0 }; cv.setPointerCapture(e.pointerId); vaz = 0; });
+    els.forEach((b, i) => b.addEventListener('click', () => setPart(part === i ? -1 : i)));
+    vers.forEach((b, i) => b.addEventListener('click', () => setVersion(i)));
+    checks.forEach(b => b.addEventListener('click', () => { b.disabled = true; b.textContent = 'Approved'; const c = b.previousElementSibling; c.textContent = 'Complete'; c.className = 'chip ok'; status(); (checks.find(x => !x.disabled) || $('#signoff')).focus({ preventScroll: true }); }));
+    $('#signoff').addEventListener('click', () => { signed = true; status(); });
+    $('#again').addEventListener('click', () => { signed = false; checks.forEach(b => { b.disabled = false; b.textContent = 'Approve'; const c = b.previousElementSibling; c.textContent = 'Not started'; c.className = 'chip'; }); status(); checks[0].focus({ preventScroll: true }); });
+    const light = n => { night = n; $('#day').setAttribute('aria-pressed', !n); $('#night').setAttribute('aria-pressed', n); view.classList.toggle('dark', n); };
+    $('#day').addEventListener('click', () => light(false)); $('#night').addEventListener('click', () => light(true));
+    $('#ruler').addEventListener('click', e => { measure = !measure; ends = []; e.currentTarget.setAttribute('aria-pressed', measure); say(); });
+    $('#home').addEventListener('click', () => { az = .42; el = .12; vaz = 0; swing = 0; setPart(-1); });
+    const open = b => { tabs.forEach(t => { const on = t === b; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $('#' + t.getAttribute('aria-controls')).hidden = !on; }); comparing = b.id === 't-comp'; if (b.id === 't-over' || comparing) setVersion(2); };
+    tabs.forEach((b, i) => { b.addEventListener('click', () => open(b)); b.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); const n = tabs[(i + d + 3) % 3]; n.focus(); open(n); } }); });
+
+    cv.addEventListener('pointerdown', e => { az += swing; swing = 0; drag = { x: e.clientX, y: e.clientY, far: 0 }; cv.setPointerCapture(e.pointerId); vaz = 0; });
     cv.addEventListener('pointermove', e => {
       if (!drag) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag = { x: e.clientX, y: e.clientY, far: drag.far + Math.hypot(dx, dy) };
       if (drag.far < 5) return;
-      az -= dx * .006; vaz = -dx * .3; if (e.pointerType === 'mouse') el = clamp(el + dy * .004, .03, 1.1);
+      az -= dx * .008; vaz = -dx * .3; if (e.pointerType === 'mouse') el = clamp(el + dy * .005, -.05, 1.2);
     });
-    cv.addEventListener('pointerup', e => { if (drag && drag.far < 6) click(e); drag = null; idle = 0; });
-    cv.addEventListener('pointercancel', () => { drag = null; idle = 0; });
-    cv.addEventListener('keydown', e => {
-      const k = { ArrowLeft: [-.12, 0], ArrowRight: [.12, 0], ArrowUp: [0, .08], ArrowDown: [0, -.08] }[e.key]; if (!k) return;
-      e.preventDefault(); az += k[0]; el = clamp(el + k[1], .03, 1.1); idle = 0;
-    });
-
-    const put = (d, [x, y], on, dy = -36) => {
-      d.classList.toggle('show', on); if (!on) return;
-      const [W, H] = model.size; d.style.transform = `translate(${clamp(x - d.offsetWidth / 2, 8, W - d.offsetWidth - 8)}px,${clamp(y + dy, 8, H - 40)}px)`;
-    };
-    onScreen(lab, (t, dt) => {
-      born = born || t; idle += dt;
-      /* it turns slowly by itself, except while someone is aiming at a point */
-      if (!drag) { az += vaz * dt; vaz *= Math.exp(-dt * 3); if (!calm && idle > 1.5 && view !== 'measure' && view !== 'issue') az += dt * .07; }
-      const k = calm ? 1 : 1 - Math.exp(-dt * 5), [W, H] = model.size, tall = W / H < 1.3;
-      if (view === 'issue' && issue && issue.part !== s.hotPart) { s.hotPart = issue.part; s.hot = 0; }
-      const goal = { explode: view === 'parts' ? 1 : 0, hot: view === 'issue' && issue ? 1 : 0, night: night ? 1 : 0, detail: view === 'versions' ? lods[version] : 1, wire: view === 'versions' ? wires[version] : .5, w: (view === 'parts' ? 215 : 160) * (tall ? .8 : 1) };
-      for (const n in goal) s[n] = lerp(s[n], goal[n], k);
-      const at = [0, 13 + 5 * s.explode, 0], d = Math.max(s.w / (2 * Math.tan(.31) * (W / H)), 90), shift = [0, tall ? .04 : 0];
-      model.draw({ ...s, eye: [at[0] + d * Math.sin(az) * Math.cos(el), at[1] + d * Math.sin(el), at[2] + d * Math.cos(az) * Math.cos(el)], at, shift, fov: .62, build: 1, ptr: [9, 9],
-        form: calm ? 1 : clamp((t - born) / 2.2), time: calm ? 9 : t, scan: calm || view !== 'whole' ? 999 : ((t - born) * 30 % 380) - 110 });
-
-      for (const g of parts) put(g.el, model.project(g.at, g.part), view === 'parts' && s.explode > .8);
-      put(flag, issue ? model.project(issue.at, issue.part) : [0, 0], view === 'issue' && !!issue && s.hot > .5);
-      if (issue) flag.textContent = 'Issue: ' + (names[issue.part] || 'part');
-      const on = view === 'measure' && ends.length > 0 && s.explode < .05; svg.classList.toggle('show', on);
-      const a = on ? model.project(ends[0].at, ends[0].part) : [0, 0], b = on && ends[1] ? model.project(ends[1].at, ends[1].part) : a;
-      if (on) {
-        [['x1', a[0]], ['y1', a[1]], ['x2', b[0]], ['y2', b[1]]].forEach(([n, v]) => line.setAttribute(n, v));
-        [a, b].forEach((p, i) => { dots[i].setAttribute('cx', p[0]); dots[i].setAttribute('cy', p[1]); });
-        if (ends[1]) dist.textContent = Math.hypot(...ends[0].at.map((v, i) => v - ends[1].at[i])).toFixed(1) + ' m';
+    cv.addEventListener('pointerup', e => {
+      if (drag && drag.far < 6) {
+        const r = cv.getBoundingClientRect(), hit = v3.pick(e.clientX - r.left, e.clientY - r.top, e.pointerType === 'mouse' ? 12 : 26);
+        if (hit && measure) { ends = ends.length === 1 ? [ends[0], hit.at] : [hit.at]; say(); } else if (!measure) setPart(hit && hit.part !== part ? hit.part : -1);
       }
-      put(dist, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], on && ends.length === 2, -40);
+      drag = null; idle = 0;
     });
+    cv.addEventListener('pointercancel', () => { drag = null; idle = 0; });
+    cv.addEventListener('keydown', e => { const k = { ArrowLeft: [-.14, 0], ArrowRight: [.14, 0], ArrowUp: [0, .1], ArrowDown: [0, -.1] }[e.key]; if (!k) return; e.preventDefault(); az += swing + k[0]; swing = 0; el = clamp(el + k[1], -.05, 1.2); idle = 0; });
+
+    let phase = 0;
+    onScreen(lab, (t, dt) => {
+      idle += dt;
+      if (!drag) { az += vaz * dt; vaz *= Math.exp(-dt * 4); if (!calm && idle > 2.5 && !measure) { phase += dt; } swing = lerp(swing, calm || measure || idle <= 2.5 ? swing : .34 * Math.sin(phase * .5), 1 - Math.exp(-dt * 3)); }
+      const k = calm ? 1 : 1 - Math.exp(-dt * 8), to = (a, b) => { const x = lerp(a, b, k); return Math.abs(x - b) < .004 ? b : x; };
+      s.night = to(s.night, night ? 1 : 0); s.ghost = to(s.ghost, part >= 0 ? 1 : 0); s.hot = s.hot.map((h, i) => to(h, i === part ? 1 : 0));
+      const [W, H] = v3.size, tall = W / H < 1.1;
+      v3.draw('signal', { az: az + swing, el, zoom: tall ? 1.16 : 1.22, at: [2.95, 3.1, 0], night: s.night, ghost: s.ghost, hot: s.hot, show: SHOWN[version] });
+      const on = measure && ends.length > 0; svg.classList.toggle('show', on); dist.classList.toggle('show', on && ends.length === 2);
+      if (on) {
+        const a = v3.project(ends[0]), b = ends[1] ? v3.project(ends[1]) : a;
+        [['x1', a[0]], ['y1', a[1]], ['x2', b[0]], ['y2', b[1]]].forEach(([n, v]) => rule.setAttribute(n, v));
+        [a, b].forEach((p, i) => { dots[i].setAttribute('cx', p[0]); dots[i].setAttribute('cy', p[1]); });
+        if (ends[1]) { dist.textContent = Math.hypot(...ends[0].map((v, i) => v - ends[1][i])).toFixed(2) + ' m'; dist.style.transform = `translate(${clamp((a[0] + b[0]) / 2 - dist.offsetWidth / 2, 8, W - dist.offsetWidth - 66)}px,${clamp((a[1] + b[1]) / 2 - 44, 8, H - 40)}px)`; }
+      }
+      if (comparing) {
+        if (!two) { const c = document.createElement('canvas'); c.style.cssText = 'position:fixed;left:-9999px;width:10px;height:10px'; c.setAttribute('aria-hidden', 'true'); document.body.append(c); two = Viewer.create(c, { dpr: Math.min(devicePixelRatio || 1, 2) }); }
+        const A = $('#c-a'), w = A.clientWidth, h = A.clientHeight;
+        if (two.size[0] !== w || two.size[1] !== h) { two.canvas.style.width = w + 'px'; two.canvas.style.height = h + 'px'; two.resize(); }
+        [[A, 1], [$('#c-b'), 2]].forEach(([c, n]) => { if (c.width !== two.canvas.width || c.height !== two.canvas.height) { c.width = two.canvas.width; c.height = two.canvas.height; } two.draw('signal', { az: az + swing, el, zoom: 2, at: [.5, 2.75, 0], show: SHOWN[n], hot: [0, 0, 0, 0, 0, n === 2 ? 1 : 0, 0, 0] }); const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.drawImage(two.canvas, 0, 0); });
+      }
+    });
+    status();
   }
 
   requestAnimationFrame(loop);
